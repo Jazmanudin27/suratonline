@@ -208,47 +208,52 @@ export default function MobileInternalMemo({ currentUser }) {
   }
 
   return (
-    <div className="space-y-3 pb-24">
-      {/* Top Banner Khusus Mobile */}
-      <div className="bg-gradient-to-r from-indigo-800 via-blue-800 to-slate-900 rounded-2xl p-4 text-white shadow-md shadow-indigo-950/20 border border-indigo-500/20">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20 text-white shadow-xs">
-              <FileText size={22} className="text-amber-300" />
-            </div>
-            <div>
-              <h2 className="text-base font-extrabold tracking-tight text-white leading-tight">
-                Internal Memo (IM)
-              </h2>
-              <p className="text-[11px] text-blue-100/80 font-medium">
-                Sosialisasi Kebijakan & Regulasi Resmi
-              </p>
-            </div>
+    <div className="space-y-3.5">
+      {/* Summary Strip */}
+      <div className="grid grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          onClick={() => setAckFilter('paham')}
+          className={`flex items-center justify-between bg-white rounded-2xl p-3 border shadow-[0_2px_10px_rgba(15,23,42,0.04)] transition active:scale-[0.99] text-left ${
+            ackFilter === 'paham' ? 'border-emerald-400 ring-2 ring-emerald-100' : 'border-slate-100'
+          }`}
+        >
+          <div>
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide block">
+              Sudah Paham
+            </span>
+            <span className="text-lg font-black text-emerald-700 tabular-nums leading-tight mt-0.5 block">
+              {totalPaham}
+            </span>
           </div>
-          <span className="px-2.5 py-1 bg-white/15 backdrop-blur-md rounded-xl text-xs font-black border border-white/20">
-            {memos.length} Memo
-          </span>
-        </div>
+          <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center shrink-0">
+            <CheckCircle2 size={18} />
+          </div>
+        </button>
 
-        {/* Counter Paham / Belum */}
-        <div className="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-white/15 text-xs">
-          <div className="flex items-center justify-between bg-white/10 rounded-xl px-2.5 py-1.5 border border-white/10">
-            <span className="text-[11px] text-emerald-200 font-semibold flex items-center gap-1">
-              <CheckCircle2 size={13} /> Sudah Paham
+        <button
+          type="button"
+          onClick={() => setAckFilter('belum')}
+          className={`flex items-center justify-between bg-white rounded-2xl p-3 border shadow-[0_2px_10px_rgba(15,23,42,0.04)] transition active:scale-[0.99] text-left ${
+            ackFilter === 'belum' ? 'border-amber-400 ring-2 ring-amber-100' : 'border-slate-100'
+          }`}
+        >
+          <div>
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide block">
+              Belum Paham
             </span>
-            <span className="font-extrabold text-white text-sm">{totalPaham}</span>
-          </div>
-          <div className="flex items-center justify-between bg-white/10 rounded-xl px-2.5 py-1.5 border border-white/10">
-            <span className="text-[11px] text-amber-200 font-semibold flex items-center gap-1">
-              <Clock size={13} /> Belum Konfirmasi
+            <span className="text-lg font-black text-amber-600 tabular-nums leading-tight mt-0.5 block">
+              {totalBelumPaham}
             </span>
-            <span className="font-extrabold text-white text-sm">{totalBelumPaham}</span>
           </div>
-        </div>
+          <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 border border-amber-100 flex items-center justify-center shrink-0">
+            <Clock size={18} />
+          </div>
+        </button>
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="bg-white rounded-2xl p-3 shadow-xs border border-slate-200/80 space-y-2.5">
+      <div className="bg-white rounded-2xl p-3 shadow-[0_2px_10px_rgba(15,23,42,0.04)] border border-slate-100 space-y-2.5">
         <div className="relative">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
@@ -371,7 +376,7 @@ export default function MobileInternalMemo({ currentUser }) {
               <div
                 key={memo.id}
                 onClick={() => handleOpenMemo(memo)}
-                className="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs hover:shadow-md transition active:scale-[0.99] cursor-pointer space-y-2.5 relative overflow-hidden"
+                className="bg-white rounded-2xl p-3.5 pl-4 border border-slate-100 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:border-blue-200 transition active:scale-[0.99] cursor-pointer space-y-2.5 relative overflow-hidden"
               >
                 {/* Border Indicator Paham */}
                 <div

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { MessageSquare, Save, Send, X, Shield, Check, AlertCircle, Phone, Database, CheckCircle2 } from 'lucide-react'
 import { notify } from '../utils/alert'
+import { api } from '../services/api'
 
 export default function WhatsAppSettingsModal({ isOpen, onClose }) {
   const [loading, setLoading] = useState(true)
@@ -27,8 +28,7 @@ export default function WhatsAppSettingsModal({ isOpen, onClose }) {
   useEffect(() => {
     if (!isOpen) return
     setLoading(true)
-    fetch('/api/settings/whatsapp')
-      .then((res) => res.json())
+    api.getWhatsAppSettings()
       .then((json) => {
         if (json.success && json.data) {
           const merged = {
@@ -60,12 +60,7 @@ export default function WhatsAppSettingsModal({ isOpen, onClose }) {
       }
 
       // 1. Simpan ke database MySQL via API backend
-      const res = await fetch('/api/settings/whatsapp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      })
-      const json = await res.json()
+      const json = await api.saveWhatsAppSettings(payload)
       if (!json.success) {
         throw new Error(json.message || 'Gagal menyimpan pengaturan ke database')
       }
@@ -92,12 +87,7 @@ export default function WhatsAppSettingsModal({ isOpen, onClose }) {
     }
     setTesting(true)
     try {
-      const res = await fetch('/api/whatsapp/test', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: cleanDigits }),
-      })
-      const json = await res.json()
+      const json = await api.testWhatsApp(cleanDigits)
       if (json.success) {
         notify.success('Pesan Tes Berhasil!', `Notifikasi terkirim ke WhatsApp ${testPhone}. Silakan buka chat WA Anda.`)
       } else {

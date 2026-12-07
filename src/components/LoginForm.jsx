@@ -2,14 +2,10 @@ import React, { useState } from 'react'
 import {
   Lock,
   User,
-  ShieldCheck,
-  Building2,
   ArrowRight,
   AlertCircle,
   Eye,
   EyeOff,
-  Sparkles,
-  CheckCircle2,
 } from 'lucide-react'
 import { api } from '../services/api'
 import { setCurrentUser } from '../services/storage'
@@ -33,8 +29,8 @@ export default function LoginForm({ onLoginSuccess }) {
 
     try {
       const res = await api.login(username, password)
-      if (res.success && res.data) {
-        setCurrentUser(res.data)
+      if (res.success && res.data && res.token) {
+        setCurrentUser(res.data, res.token)
         if (onLoginSuccess) {
           onLoginSuccess(res.data)
         }
@@ -46,13 +42,6 @@ export default function LoginForm({ onLoginSuccess }) {
     } finally {
       setLoading(false)
     }
-  }
-
-  // Quick preset login helper for testing
-  const handleQuickSelect = (u, p) => {
-    setUsername(u)
-    setPassword(p)
-    setErrorMessage('')
   }
 
   return (
@@ -107,7 +96,7 @@ export default function LoginForm({ onLoginSuccess }) {
                   required
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="Contoh: aisah atau jazmanudin"
+                  placeholder="Masukkan username atau email"
                   className="w-full pl-10 pr-4 py-2.5 bg-slate-900/90 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 font-medium transition"
                 />
               </div>
@@ -154,50 +143,6 @@ export default function LoginForm({ onLoginSuccess }) {
               )}
             </button>
           </form>
-
-          {/* Quick Login Presets for Real Users from Database */}
-          <div className="pt-4 border-t border-slate-700/60 space-y-2.5">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-              Pilihan Akun Cepat (Database Portal):
-            </span>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-              <button
-                type="button"
-                onClick={() => handleQuickSelect('aisah', 'password')}
-                className="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-800 text-left border border-slate-700 transition"
-              >
-                <strong className="text-white block">Siti Aisah</strong>
-                <span className="text-emerald-400 text-[10px]">Pemohon (Admin Bandung)</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleQuickSelect('dasep', 'password')}
-                className="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-800 text-left border border-slate-700 transition"
-              >
-                <strong className="text-white block">Dasep Reski</strong>
-                <span className="text-amber-400 text-[10px]">Approver 1 (SMM Bandung)</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleQuickSelect('yusup.jabar', 'password')}
-                className="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-800 text-left border border-slate-700 transition"
-              >
-                <strong className="text-white block">Yusup Supriatna</strong>
-                <span className="text-sky-400 text-[10px]">Approver 2 (RSM Jabar)</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleQuickSelect('jazmanudin', 'password')}
-                className="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-800 text-left border border-slate-700 transition"
-              >
-                <strong className="text-white block">Jazmanudin</strong>
-                <span className="text-purple-400 text-[10px]">Super Admin (IT Pusat)</span>
-              </button>
-            </div>
-          </div>
         </div>
 
         {/* Footer */}

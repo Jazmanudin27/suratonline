@@ -1,5 +1,53 @@
 // API Client for Surat Ajuan Online connected via proxy /api to Node.js / Express Backend (MySQL 'portal')
 const API_BASE = "/api";
+export const AUTH_TOKEN_KEY = "suratajuan_auth_token_v2";
+
+export const getAuthToken = () => {
+  if (typeof window === "undefined") return null;
+  try {
+    return localStorage.getItem(AUTH_TOKEN_KEY) || null;
+  } catch {
+    return null;
+  }
+};
+
+export const setAuthToken = (token) => {
+  if (typeof window === "undefined") return;
+  try {
+    if (token) {
+      localStorage.setItem(AUTH_TOKEN_KEY, token);
+    } else {
+      localStorage.removeItem(AUTH_TOKEN_KEY);
+    }
+  } catch {}
+};
+
+export const clearAuthToken = () => {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.removeItem(AUTH_TOKEN_KEY);
+  } catch {}
+};
+
+export const getAuthHeaders = (extraHeaders = {}) => {
+  const token = getAuthToken();
+  return token
+    ? { ...extraHeaders, Authorization: `Bearer ${token}` }
+    : { ...extraHeaders };
+};
+
+export const apiFetch = async (url, options = {}) => {
+  const headers = getAuthHeaders(options.headers || {});
+  const res = await fetch(url, { ...options, headers });
+  if (res.status === 401 && typeof window !== "undefined") {
+    clearAuthToken();
+    try {
+      localStorage.removeItem("suratajuan_current_user_v2");
+    } catch {}
+    window.dispatchEvent(new Event("auth_change"));
+  }
+  return res;
+};
 
 export const api = {
   // 0. Authentication
@@ -19,7 +67,7 @@ export const api = {
   // 1. Cabang (17 Cabang Resmi)
   async getCabang() {
     try {
-      const res = await fetch(`${API_BASE}/cabang`);
+      const res = await apiFetch(`${API_BASE}/cabang`);
       const json = await res.json();
       return json.success ? json.data : [];
     } catch (e) {
@@ -35,7 +83,7 @@ export const api = {
         ? `${API_BASE}/cabang/${branch.id}`
         : `${API_BASE}/cabang`;
       const method = isEdit ? "PUT" : "POST";
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(branch),
@@ -49,7 +97,7 @@ export const api = {
   // 2. HRD Jabatan (J01 s.d J32)
   async getJabatan() {
     try {
-      const res = await fetch(`${API_BASE}/jabatan`);
+      const res = await apiFetch(`${API_BASE}/jabatan`);
       const json = await res.json();
       return json.success ? json.data : [];
     } catch (e) {
@@ -61,7 +109,7 @@ export const api = {
   // 2b. Master Produk
   async getProduk() {
     try {
-      const res = await fetch(`${API_BASE}/produk`);
+      const res = await apiFetch(`${API_BASE}/produk`);
       const json = await res.json();
       return json.success && Array.isArray(json.data) ? json.data : null;
     } catch (e) {
@@ -76,7 +124,7 @@ export const api = {
       const url = userId
         ? `${API_BASE}/internal_memo?userId=${userId}`
         : `${API_BASE}/internal_memo`;
-      const res = await fetch(url);
+      const res = await apiFetch(url);
       const json = await res.json();
       return json.success && Array.isArray(json.data) ? json.data : [];
     } catch (e) {
@@ -87,7 +135,7 @@ export const api = {
 
   async markInternalMemoRead(memoId, userId) {
     try {
-      const res = await fetch(`${API_BASE}/internal_memo/${memoId}/read`, {
+      const res = await apiFetch(`${API_BASE}/internal_memo/${memoId}/read`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ userId }),
@@ -100,7 +148,7 @@ export const api = {
 
   async acknowledgeInternalMemo(memoId, userId, status = "paham") {
     try {
-      const res = await fetch(`${API_BASE}/internal_memo/${memoId}/ack`, {
+      const res = await apiFetch(`${API_BASE}/internal_memo/${memoId}/ack`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ userId, status }),
@@ -114,7 +162,7 @@ export const api = {
   // 3. Pengguna / Users
   async getUsers() {
     try {
-      const res = await fetch(`${API_BASE}/users`);
+      const res = await apiFetch(`${API_BASE}/users`);
       const json = await res.json();
       return json.success ? json.data : [];
     } catch (e) {
@@ -126,7 +174,7 @@ export const api = {
   // 4. Templates
   async getTemplates() {
     try {
-      const res = await fetch(`${API_BASE}/templates`);
+      const res = await apiFetch(`${API_BASE}/templates`);
       const json = await res.json();
       return json.success ? json.data : [];
     } catch (e) {
@@ -137,7 +185,7 @@ export const api = {
 
   async saveTemplate(tpl) {
     try {
-      const res = await fetch(`${API_BASE}/templates`, {
+      const res = await apiFetch(`${API_BASE}/templates`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(tpl),
@@ -151,7 +199,7 @@ export const api = {
 
   async toggleTemplate(id) {
     try {
-      const res = await fetch(`${API_BASE}/templates/${id}/toggle`, {
+      const res = await apiFetch(`${API_BASE}/templates/${id}/toggle`, {
         method: "PATCH",
       });
       return await res.json();
@@ -162,7 +210,7 @@ export const api = {
 
   async deleteTemplate(id) {
     try {
-      const res = await fetch(`${API_BASE}/templates/${id}`, {
+      const res = await apiFetch(`${API_BASE}/templates/${id}`, {
         method: "DELETE",
       });
       return await res.json();
@@ -174,7 +222,7 @@ export const api = {
   // 4b. Categories (Template Categories in MySQL)
   async getCategories() {
     try {
-      const res = await fetch(`${API_BASE}/categories`);
+      const res = await apiFetch(`${API_BASE}/categories`);
       const json = await res.json();
       return json.success && Array.isArray(json.data) ? json.data : null;
     } catch (e) {
@@ -185,7 +233,7 @@ export const api = {
 
   async addCategory(name) {
     try {
-      const res = await fetch(`${API_BASE}/categories`, {
+      const res = await apiFetch(`${API_BASE}/categories`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name }),
@@ -199,7 +247,7 @@ export const api = {
 
   async updateCategory(oldName, newName) {
     try {
-      const res = await fetch(`${API_BASE}/categories`, {
+      const res = await apiFetch(`${API_BASE}/categories`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ oldName, newName }),
@@ -213,7 +261,7 @@ export const api = {
 
   async deleteCategory(name) {
     try {
-      const res = await fetch(
+      const res = await apiFetch(
         `${API_BASE}/categories/${encodeURIComponent(name)}`,
         {
           method: "DELETE",
@@ -226,10 +274,10 @@ export const api = {
     }
   },
 
-  // Settings (Global Settings in MySQL)
+  // Settings (Global Settings & WhatsApp Settings in MySQL)
   async getSetting(key) {
     try {
-      const res = await fetch(`${API_BASE}/settings/${key}`);
+      const res = await apiFetch(`${API_BASE}/settings/${key}`);
       const json = await res.json();
       return json.success ? json.data : null;
     } catch (e) {
@@ -240,7 +288,7 @@ export const api = {
 
   async saveSetting(key, value) {
     try {
-      const res = await fetch(`${API_BASE}/settings/${key}`, {
+      const res = await apiFetch(`${API_BASE}/settings/${key}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ value }),
@@ -248,6 +296,41 @@ export const api = {
       return await res.json();
     } catch (e) {
       console.warn(`API saveSetting(${key}) error:`, e.message);
+      return { success: false, message: e.message };
+    }
+  },
+
+  async getWhatsAppSettings() {
+    try {
+      const res = await apiFetch(`${API_BASE}/settings/whatsapp`);
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async saveWhatsAppSettings(settings) {
+    try {
+      const res = await apiFetch(`${API_BASE}/settings/whatsapp`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(settings),
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async testWhatsApp(phone) {
+    try {
+      const res = await apiFetch(`${API_BASE}/whatsapp/test`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone }),
+      });
+      return await res.json();
+    } catch (e) {
       return { success: false, message: e.message };
     }
   },
@@ -272,7 +355,7 @@ export const api = {
         if (u.kodeJabatan) params.set("kodeJabatan", String(u.kodeJabatan));
       }
       const qs = params.toString() ? `?${params.toString()}` : "";
-      const res = await fetch(`${API_BASE}/letters${qs}`);
+      const res = await apiFetch(`${API_BASE}/letters${qs}`);
       const json = await res.json();
       return json.success ? json.data : [];
     } catch (e) {
@@ -283,7 +366,7 @@ export const api = {
 
   async saveLetter(letter) {
     try {
-      const res = await fetch(`${API_BASE}/letters`, {
+      const res = await apiFetch(`${API_BASE}/letters`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(letter),
@@ -305,7 +388,7 @@ export const api = {
     signature = null,
   ) {
     try {
-      const res = await fetch(`${API_BASE}/letters/${letterId}/decision`, {
+      const res = await apiFetch(`${API_BASE}/letters/${letterId}/decision`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -325,7 +408,7 @@ export const api = {
 
   async deleteLetter(letterId) {
     try {
-      const res = await fetch(`${API_BASE}/letters/${letterId}`, {
+      const res = await apiFetch(`${API_BASE}/letters/${letterId}`, {
         method: "DELETE",
       });
       return await res.json();
@@ -337,7 +420,7 @@ export const api = {
   // Upload Lampiran ke public/lampiran di server
   async uploadLampiran(fileData) {
     try {
-      const res = await fetch(`${API_BASE}/upload-lampiran`, {
+      const res = await apiFetch(`${API_BASE}/upload-lampiran`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(fileData),
@@ -352,7 +435,7 @@ export const api = {
   // 6. Comments / Chat Surat
   async getComments(letterId) {
     try {
-      const res = await fetch(`${API_BASE}/letters/${letterId}/comments`);
+      const res = await apiFetch(`${API_BASE}/letters/${letterId}/comments`);
       const json = await res.json();
       return json.success ? json.data : [];
     } catch (e) {
@@ -363,7 +446,7 @@ export const api = {
 
   async addComment(letterId, comment) {
     try {
-      const res = await fetch(`${API_BASE}/letters/${letterId}/comments`, {
+      const res = await apiFetch(`${API_BASE}/letters/${letterId}/comments`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(comment),
@@ -378,7 +461,7 @@ export const api = {
   // 7. Audit Logs
   async getAuditLogs(letterId) {
     try {
-      const res = await fetch(`${API_BASE}/audit_logs/${letterId}`);
+      const res = await apiFetch(`${API_BASE}/audit_logs/${letterId}`);
       const json = await res.json();
       return json.success ? json.data : [];
     } catch (e) {
@@ -389,7 +472,7 @@ export const api = {
   // 8. Share Letter (Bagikan Akses Surat ke User Lain)
   async shareLetter(letterId, sharedWith) {
     try {
-      const res = await fetch(`${API_BASE}/letters/${letterId}/share`, {
+      const res = await apiFetch(`${API_BASE}/letters/${letterId}/share`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ sharedWith }),

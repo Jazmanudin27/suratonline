@@ -1,4 +1,4 @@
-import { api } from "./api";
+import { api, getAuthToken, setAuthToken, clearAuthToken } from "./api";
 
 const STORAGE_KEYS = {
   USERS: "suratajuan_users_v2",
@@ -394,6 +394,7 @@ const processLettersSync = (lettersData) => {
 
 // Initialize seed data and sync from MySQL API
 export const syncWithDatabase = async (options = {}) => {
+  if (!getCurrentUser() || !getAuthToken()) return;
   if (isSyncing) return;
   isSyncing = true;
   const lettersOnly = Boolean(options.lettersOnly);
@@ -530,16 +531,20 @@ export const initializeStorage = async () => {
     console.warn("Storage cleanup:", cleanErr.message);
   }
 
-  // 2. Hydrate dari IndexedDB terlebih dahulu agar lampiran utuh terbaca sebelum sync API
-  try {
-    const idbLetters = await idbGet(STORAGE_KEYS.LETTERS);
-    if (Array.isArray(idbLetters) && idbLetters.length > 0) {
-      const fakeIds = new Set(["ltr-001", "ltr-002", "ltr-003"]);
-      lettersMemoryCache = idbLetters.filter((l) => l && !fakeIds.has(l.id));
-      window.dispatchEvent(new Event("letters_change"));
+  const activeUser = getCurrentUser();
+
+  // 2. Hydrate dari IndexedDB hanya jika user sudah login
+  if (activeUser) {
+    try {
+      const idbLetters = await idbGet(STORAGE_KEYS.LETTERS);
+      if (Array.isArray(idbLetters) && idbLetters.length > 0) {
+        const fakeIds = new Set(["ltr-001", "ltr-002", "ltr-003"]);
+        lettersMemoryCache = idbLetters.filter((l) => l && !fakeIds.has(l.id));
+        window.dispatchEvent(new Event("letters_change"));
+      }
+    } catch (e) {
+      console.warn("IDB early hydration failed:", e);
     }
-  } catch (e) {
-    console.warn("IDB early hydration failed:", e);
   }
 
   if (!localStorage.getItem(STORAGE_KEYS.USERS)) {
@@ -561,8 +566,10 @@ export const initializeStorage = async () => {
     setStorageItem(STORAGE_KEYS.LETTERS, []);
   }
 
-  // Sinkronisasi data real-time dengan MySQL
-  await syncWithDatabase();
+  // Sinkronisasi data real-time dengan MySQL hanya jika sudah login
+  if (activeUser) {
+    await syncWithDatabase();
+  }
 };
 
 // Master Produk Management
@@ -610,17 +617,21 @@ export const getJabatan = () => {
   return Array.isArray(list) && list.length > 0 ? list : DEFAULT_HRD_JABATAN;
 };
 export const getCurrentUser = () => {
+  const token = getAuthToken();
+  if (!token) return null;
   const user = getStorageItem(STORAGE_KEYS.CURRENT_USER, null);
-  if (user) return user;
-  const users = getUsers();
-  return users.length > 0 ? users[0] : null;
+  if (user && user.id) return user;
+  return null;
 };
-export const setCurrentUser = (user) => {
-  if (user) {
-    setStorageItem(STORAGE_KEYS.CURRENT_USER, user);
-  } else {
-    localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+export const setCurrentUser = (user, token = null) => {
+  if (!user) {
+    clearCurrentUser();
+    return;
   }
+  if (token) {
+    setAuthToken(token);
+  }
+  setStorageItem(STORAGE_KEYS.CURRENT_USER, user);
   // Reset cache surat saat beralih akun agar tidak ada sisa data user sebelumnya
   lettersMemoryCache = null;
   lastLettersHash = "__INIT__";
@@ -631,11 +642,15 @@ export const setCurrentUser = (user) => {
 };
 
 export const clearCurrentUser = () => {
+  clearAuthToken();
   localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+  localStorage.removeItem(STORAGE_KEYS.LETTERS);
+  localStorage.removeItem("suratajuan_active_builder_template_id");
+  localStorage.removeItem("suratajuan_active_builder_letter_id");
   lettersMemoryCache = null;
   lastLettersHash = "__INIT__";
   isSyncing = false;
-  localStorage.removeItem(STORAGE_KEYS.LETTERS);
+  idbSet(STORAGE_KEYS.LETTERS, []).catch(() => {});
   window.dispatchEvent(new Event("auth_change"));
 };
 

@@ -51,6 +51,87 @@ import {
   calculateRequiredApprovalSteps,
 } from "../services/storage";
 import { notify } from "../utils/alert";
+import { isDirekturUser } from "../utils";
+
+// Menjamin strata persetujuan sesuai batasan nominal aturan perusahaan
+export const ensureTiersForNominal = (steps, nominal, branch, users = []) => {
+  if (!Array.isArray(steps) || steps.length === 0) {
+    steps = [{ step: 1, approverRole: "Kepala Cabang", status: "pending" }];
+  }
+  if (!nominal || nominal <= 0) return steps;
+  let result = [...steps];
+
+  // 1. Cek apakah sudah ada step tingkat RSM / GM / Pembelian / Wadir (> 500rb s.d 5jt)
+  const hasRsmOrGm = result.some((s) => {
+    const role = (s.approverRole || s.title || "").toUpperCase();
+    const max = Number(s.maxAmount);
+    return (
+      (max > 500000 && max <= 5000000) ||
+      role.includes("RSM") ||
+      role.includes("REGIONAL") ||
+      role.includes("GENERAL MANAGER") ||
+      role.includes("GM") ||
+      role.includes("PEMBELIAN") ||
+      role.includes("WAKIL DIREKTUR")
+    );
+  });
+
+  // 2. Cek apakah sudah ada step tingkat Direksi / Direktur (> 5jt s.d Infinity)
+  const hasDirektur = result.some((s) => {
+    const role = (s.approverRole || s.title || "").toUpperCase();
+    const max = Number(s.maxAmount);
+    return (
+      max > 5000000 ||
+      s.maxAmount === null ||
+      role.includes("DIREKTUR") ||
+      role.includes("DIRECTOR")
+    );
+  });
+
+  // Jika nominal > 500.000 dan belum ada tier RSM/GM, otomatis tambahkan tier RSM/GM
+  if (nominal > 500000 && !hasRsmOrGm) {
+    const rsmUser =
+      (branch?.rsmId ? users.find((u) => String(u.id) === String(branch.rsmId)) : null) ||
+      users.find((u) => u.kodeJabatan === "J03" || (u.position || "").toUpperCase().includes("RSM")) ||
+      users.find((u) => (u.position || "").toUpperCase().includes("GENERAL MANAGER") || (u.position || "").toUpperCase().includes("GM"));
+
+    result.push({
+      step: result.length + 1,
+      approverRole: rsmUser?.position || "Regional Sales Manager (RSM)",
+      title: rsmUser?.position || "Regional Sales Manager (RSM)",
+      kodeJabatan: rsmUser?.kodeJabatan || "J03",
+      specificUserId: rsmUser ? String(rsmUser.id) : null,
+      specificUserName: rsmUser?.name || null,
+      assignmentType: rsmUser ? "user" : "role",
+      approverName: rsmUser?.name || null,
+      maxAmount: 5000000,
+      status: "pending",
+      notes: "",
+      date: null,
+    });
+  }
+
+  // Jika nominal > 5.000.000 dan belum ada tier Direktur, otomatis tambahkan tier Direktur
+  if (nominal > 5000000 && !hasDirektur) {
+    const dirUser = users.find(isDirekturUser);
+    result.push({
+      step: result.length + 1,
+      approverRole: dirUser?.position || "Direktur",
+      title: dirUser?.position || "Direktur",
+      kodeJabatan: dirUser?.kodeJabatan || "J01",
+      specificUserId: dirUser ? String(dirUser.id) : null,
+      specificUserName: dirUser?.name || null,
+      assignmentType: dirUser ? "user" : "role",
+      approverName: dirUser?.name || null,
+      maxAmount: null,
+      status: "pending",
+      notes: "",
+      date: null,
+    });
+  }
+
+  return result.map((s, idx) => ({ ...s, step: idx + 1 }));
+};
 
 export default function LetterFormBuilder({
   template,
@@ -282,15 +363,21 @@ export default function LetterFormBuilder({
 
   // State Kustomisasi Jalur & Pejabat Persetujuan (Terutama Fleksibel untuk Pusat / User Tertentu)
   const [customApprovalSteps, setCustomApprovalSteps] = useState(() => {
-    if (
-      initialLetter?.approvalHistory &&
-      initialLetter.approvalHistory.length > 0
-    ) {
-      return initialLetter.approvalHistory;
-    }
-    return (
-      template?.approvalSteps || [{ step: 1, approverRole: "Kepala Cabang" }]
-    ).map((s) => {
+    const raw =
+      (Array.isArray(initialLetter?.allApprovalSteps) && initialLetter.allApprovalSteps.length > 0
+        ? initialLetter.allApprovalSteps
+        : null) ||
+      (Array.isArray(initialLetter?.fieldValues?.allApprovalSteps) && initialLetter.fieldValues.allApprovalSteps.length > 0
+        ? initialLetter.fieldValues.allApprovalSteps
+        : null) ||
+      (Array.isArray(initialLetter?.approvalHistory) && initialLetter.approvalHistory.length > 0
+        ? initialLetter.approvalHistory
+        : null) ||
+      (Array.isArray(template?.approvalSteps) && template.approvalSteps.length > 0
+        ? template.approvalSteps
+        : [{ step: 1, approverRole: "Kepala Cabang" }]);
+
+    const mapped = raw.map((s, idx) => {
       const isRsmStep =
         s.kodeJabatan === "J03" ||
         (s.approverRole &&
@@ -309,10 +396,11 @@ export default function LetterFormBuilder({
         (isRsmStep && currentBranch?.rsmName ? currentBranch.rsmName : null);
 
       return {
-        step: s.step,
-        approverRole: s.approverRole || s.title,
+        step: idx + 1,
+        approverRole: s.approverRole || s.title || `Persetujuan Tahap ${idx + 1}`,
+        title: s.title || s.approverRole || `Persetujuan Tahap ${idx + 1}`,
         kodeJabatan: s.kodeJabatan || null,
-        specificUserId: assignedUserId,
+        specificUserId: assignedUserId ? String(assignedUserId) : null,
         specificUserName: assignedUserName,
         assignmentType: s.assignmentType || (assignedUserId ? "user" : "role"),
         approverName: approverName,
@@ -322,6 +410,14 @@ export default function LetterFormBuilder({
         date: s.date || null,
       };
     });
+
+    const initNominal = Number(
+      initialLetter?.nominal ||
+      initialLetter?.fieldValues?.nominal_pengajuan ||
+      initialLetter?.fieldValues?.nominal ||
+      0
+    );
+    return ensureTiersForNominal(mapped, initNominal, currentBranch, users);
   });
 
   // State Input Form Nominal Pengajuan (Menentukan limit persetujuan secara otomatis)
@@ -470,6 +566,42 @@ export default function LetterFormBuilder({
             [],
         );
       }
+
+      // Sinkronkan jalur persetujuan dari initialLetter / duplikasi
+      const rawSteps =
+        (Array.isArray(initialLetter.allApprovalSteps) && initialLetter.allApprovalSteps.length > 0
+          ? initialLetter.allApprovalSteps
+          : null) ||
+        (Array.isArray(initialLetter.fieldValues?.allApprovalSteps) && initialLetter.fieldValues.allApprovalSteps.length > 0
+          ? initialLetter.fieldValues.allApprovalSteps
+          : null) ||
+        (Array.isArray(initialLetter.approvalHistory) && initialLetter.approvalHistory.length > 0
+          ? initialLetter.approvalHistory
+          : null);
+      if (rawSteps) {
+        const mapped = rawSteps.map((s, idx) => ({
+          step: idx + 1,
+          approverRole: s.approverRole || s.title || `Persetujuan Tahap ${idx + 1}`,
+          title: s.title || s.approverRole || `Persetujuan Tahap ${idx + 1}`,
+          kodeJabatan: s.kodeJabatan || null,
+          specificUserId: s.specificUserId ? String(s.specificUserId) : null,
+          specificUserName: s.specificUserName || s.approverName || null,
+          assignmentType: s.assignmentType || (s.specificUserId ? "user" : "role"),
+          approverName: s.approverName || s.specificUserName || null,
+          maxAmount: s.maxAmount !== undefined ? s.maxAmount : null,
+          status: s.status || "pending",
+          notes: s.notes || "",
+          date: s.date || null,
+        }));
+        const nom = Number(
+          initialLetter.nominal ||
+          initialLetter.fieldValues?.nominal_pengajuan ||
+          initialLetter.fieldValues?.nominal ||
+          0
+        );
+        setCustomApprovalSteps(ensureTiersForNominal(mapped, nom, currentBranch, users));
+      }
+
       setActiveTab("preview");
     } else {
       // Prefill defaults based on logged-in user
@@ -489,7 +621,7 @@ export default function LetterFormBuilder({
       const autoNum = generateLetterNumber(template, currentUser?.branchId);
       setLetterNumber(autoNum);
     }
-  }, [templateId, initialLetterId, currentUserId]);
+  }, [templateId, initialLetterId, currentUserId, initialLetter?.isDuplicate, initialLetter?.duplicatedFromNumber]);
 
   const handleFieldChange = (name, value) => {
     const isPerihal =
@@ -589,10 +721,11 @@ export default function LetterFormBuilder({
     if (!currentNominal || currentNominal <= 0) {
       return customApprovalSteps;
     }
-    // Jika surat sudah diajukan/berjalan (bukan draft baru), jangan potong riwayat persetujuannya
+    // Jika surat sudah diajukan/berjalan (bukan draft baru / bukan duplikasi), jangan potong riwayat persetujuannya
     if (
       initialLetter &&
       initialLetter.status !== "draft" &&
+      !initialLetter.isDuplicate &&
       Array.isArray(initialLetter.approvalHistory) &&
       initialLetter.approvalHistory.length > 0
     ) {
@@ -647,6 +780,24 @@ export default function LetterFormBuilder({
       step: idx + 1,
     }));
   }, [customApprovalSteps, currentNominal, initialLetter]);
+
+  // Sinkronkan tier otomatis jika nominal bertambah melampaui batas kewenangan
+  useEffect(() => {
+    if (currentNominal > 500000) {
+      setCustomApprovalSteps((prev) => {
+        const adjusted = ensureTiersForNominal(
+          prev,
+          currentNominal,
+          currentBranch,
+          users,
+        );
+        if (adjusted.length !== prev.length) {
+          return adjusted;
+        }
+        return prev;
+      });
+    }
+  }, [currentNominal, currentBranch, users]);
 
   const decodeHtmlEntities = (str) => {
     if (!str) return "";
@@ -1069,10 +1220,12 @@ export default function LetterFormBuilder({
       submitterSignature: submitterSignature || null,
       nominal: currentNominal,
       hasNominalLimit: currentNominal > 0,
+      allApprovalSteps: customApprovalSteps,
       approvalHistory:
         currentNominal > 0 ? activeApprovalSteps : customApprovalSteps,
       fieldValues: {
         ...fieldValues,
+        allApprovalSteps: customApprovalSteps,
         nominal: currentNominal,
         nominal_pengajuan: currentNominal,
         hasNominalLimit: currentNominal > 0,
@@ -1181,10 +1334,12 @@ export default function LetterFormBuilder({
       submitterSignature: submitterSignature || null,
       nominal: currentNominal,
       hasNominalLimit: currentNominal > 0,
+      allApprovalSteps: customApprovalSteps,
       approvalHistory:
         currentNominal > 0 ? activeApprovalSteps : customApprovalSteps,
       fieldValues: {
         ...fieldValues,
+        allApprovalSteps: customApprovalSteps,
         nominal: currentNominal,
         nominal_pengajuan: currentNominal,
         hasNominalLimit: currentNominal > 0,
@@ -2030,7 +2185,13 @@ export default function LetterFormBuilder({
                         notes: "",
                         date: null,
                       }));
-                      setCustomApprovalSteps(defaultSteps);
+                      const withTiers = ensureTiersForNominal(
+                        defaultSteps,
+                        currentNominal,
+                        currentBranch,
+                        users,
+                      );
+                      setCustomApprovalSteps(withTiers);
                     }}
                     className="px-2 py-1 text-xs font-bold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 rounded-lg transition shadow-2xs cursor-pointer"
                     title="Kembalikan ke settingan default template"

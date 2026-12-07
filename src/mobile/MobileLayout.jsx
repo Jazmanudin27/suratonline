@@ -28,8 +28,16 @@ export default function MobileLayout({
   onDuplicateLetter,
 }) {
   const [activeTab, setActiveTab] = useState('dashboard') // 'dashboard' | 'archive' | 'inbox' | 'memo' | 'products' | 'profile'
+  const [archiveFilter, setArchiveFilter] = useState('all')
   const [chattingLetter, setChattingLetter] = useState(null)
   const [previewingLetter, setPreviewingLetter] = useState(null)
+
+  const handleNavigateTab = (tab, filter = null) => {
+    if (tab === 'archive') {
+      setArchiveFilter(filter || 'all')
+    }
+    setActiveTab(tab)
+  }
 
   // Filter surat persis seperti di Desktop (Hanya surat yang berhak dilihat user)
   const visibleLetters = letters.filter((l) => isLetterVisibleToUser(l, currentUser))
@@ -38,27 +46,29 @@ export default function MobileLayout({
   const pendingApprovalsCount = visibleLetters.filter((l) => canUserApproveLetter(l, currentUser)).length
 
   return (
-    <div className="min-h-screen bg-slate-900/70 sm:py-4 flex justify-center text-slate-800 antialiased selection:bg-blue-500 selection:text-white">
+    <div className="min-h-screen bg-slate-900/80 sm:py-4 flex justify-center text-slate-800 antialiased selection:bg-blue-500 selection:text-white">
       {/* Mobile Container (max-w-md like native smartphone) */}
-      <div className="w-full max-w-md min-h-screen sm:min-h-[844px] bg-[#F4F6FB] flex flex-col shadow-2xl relative sm:rounded-[36px] overflow-hidden border border-slate-700/30">
+      <div className="w-full max-w-md min-h-screen sm:min-h-[844px] bg-[#F6F8FC] flex flex-col shadow-2xl relative sm:rounded-[36px] overflow-hidden border border-slate-700/30">
         {/* Top Header */}
         <MobileHeader
           currentUser={currentUser}
+          activeTab={activeTab}
+          onNavigateTab={handleNavigateTab}
           onLogout={onLogout}
           onSwitchToDesktop={onSwitchToDesktop}
           pendingApprovalsCount={pendingApprovalsCount}
-          onOpenInbox={() => setActiveTab('inbox')}
+          onOpenInbox={() => handleNavigateTab('inbox')}
           onOpenInstall={onOpenInstall}
         />
 
-        {/* Main Content Area */}
-        <main className="flex-1 px-3 pt-3">
+        {/* Main Content Area (Seamless overlapping curved sheet) */}
+        <main className="relative z-10 flex-1 -mt-5 bg-[#F6F8FC] rounded-t-[28px] px-4 pt-4 pb-24">
           {activeTab === 'dashboard' && (
             <MobileDashboard
               currentUser={currentUser}
               letters={visibleLetters}
               pendingApprovalsCount={pendingApprovalsCount}
-              onNavigateTab={(tab) => setActiveTab(tab)}
+              onNavigateTab={handleNavigateTab}
               onPreviewLetter={(l) => setPreviewingLetter(l)}
               onOpenChat={(l) => setChattingLetter(l)}
               onSwitchToDesktop={onSwitchToDesktop}
@@ -70,6 +80,7 @@ export default function MobileLayout({
               currentUser={currentUser}
               letters={visibleLetters}
               branches={branches}
+              initialStatusFilter={archiveFilter}
               onPreviewLetter={(l) => setPreviewingLetter(l)}
               onOpenChat={(l) => setChattingLetter(l)}
               onApproveLetter={onApproveLetter}

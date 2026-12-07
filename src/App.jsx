@@ -60,7 +60,7 @@ export default function App() {
     return 'letters'
   }
 
-  const [currentUser, setCurrentUser] = useState(null)
+  const [currentUser, setCurrentUser] = useState(() => getCurrentUser())
   const [activeMenu, setActiveMenuState] = useState(getInitialMenu)
   const [letters, setLetters] = useState([])
   const [templates, setTemplates] = useState([])
@@ -143,7 +143,7 @@ export default function App() {
       } catch (e) {}
     }
     localStorage.setItem('suratajuan_active_menu', menu)
-    if (menu === 'templates' || menu === 'admin-templates' || menu === 'builder') {
+    if (getCurrentUser() && (menu === 'templates' || menu === 'admin-templates' || menu === 'builder')) {
       syncWithDatabase().catch(() => {})
     }
   }
@@ -156,9 +156,19 @@ export default function App() {
     refreshAll()
 
     const handleAuthChange = () => {
-      setCurrentUser(getCurrentUser())
-      refreshAll()
-      syncWithDatabase().catch(() => {})
+      const user = getCurrentUser()
+      setCurrentUser(user)
+      if (user) {
+        refreshAll()
+        syncWithDatabase().catch(() => {})
+      } else {
+        setLetters([])
+        setTemplates([])
+        setBranches([])
+        setPreviewingLetter(null)
+        setEditingLetter(null)
+        setSelectedTemplateForNew(null)
+      }
     }
 
     const checkViewParam = () => {
@@ -192,7 +202,7 @@ export default function App() {
       } else if (cleanHash && cleanHash !== activeMenu) {
         setActiveMenuState(cleanHash)
       }
-      if (cleanHash === 'templates' || cleanHash === 'admin-templates' || cleanHash === 'builder') {
+      if (getCurrentUser() && (cleanHash === 'templates' || cleanHash === 'admin-templates' || cleanHash === 'builder')) {
         syncWithDatabase().catch(() => {})
       }
       checkViewParam()
@@ -219,13 +229,17 @@ export default function App() {
       window.location.hash = `#${activeMenu}`
     }
 
-    // Auto-sync berkala dari API database agar revisi/ACC realtime (khusus data surat saja)
+    // Auto-sync berkala dari API database agar revisi/ACC realtime (khusus jika sudah login)
     const pollInterval = setInterval(() => {
-      syncWithDatabase({ lettersOnly: true }).catch(() => {})
+      if (getCurrentUser()) {
+        syncWithDatabase({ lettersOnly: true }).catch(() => {})
+      }
     }, 10000)
 
     const handleFocus = () => {
-      syncWithDatabase({ lettersOnly: true }).catch(() => {})
+      if (getCurrentUser()) {
+        syncWithDatabase({ lettersOnly: true }).catch(() => {})
+      }
     }
 
     window.addEventListener('focus', handleFocus)
@@ -345,6 +359,40 @@ export default function App() {
       duplicateContent = duplicateContent.replaceAll(sourceLetter.letterNumber, '{{nomor_surat}}')
     }
 
+    // Ambil raw approval steps dari surat sumber agar pejabat penyetuju tidak hilang saat diajukan ulang
+    const rawSteps =
+      (Array.isArray(sourceLetter.allApprovalSteps) && sourceLetter.allApprovalSteps.length > 0
+        ? sourceLetter.allApprovalSteps
+        : null) ||
+      (Array.isArray(sourceLetter.fieldValues?.allApprovalSteps) && sourceLetter.fieldValues.allApprovalSteps.length > 0
+        ? sourceLetter.fieldValues.allApprovalSteps
+        : null) ||
+      (Array.isArray(sourceLetter.approvalHistory) && sourceLetter.approvalHistory.length > 0
+        ? sourceLetter.approvalHistory
+        : null) ||
+      (Array.isArray(tpl?.approvalSteps) && tpl.approvalSteps.length > 0
+        ? tpl.approvalSteps
+        : null)
+
+    const duplicatedApprovalSteps = rawSteps
+      ? rawSteps.map((s, idx) => ({
+          step: idx + 1,
+          approverRole: s.approverRole || s.title || `Persetujuan Tahap ${idx + 1}`,
+          title: s.title || s.approverRole || `Persetujuan Tahap ${idx + 1}`,
+          kodeJabatan: s.kodeJabatan || null,
+          specificUserId: s.specificUserId ? String(s.specificUserId) : (s.userId ? String(s.userId) : null),
+          specificUserName: s.specificUserName || s.approverName || null,
+          approverName: s.approverName || s.specificUserName || null,
+          assignmentType: s.assignmentType || (s.specificUserId || s.userId ? 'user' : 'role'),
+          maxAmount: s.maxAmount !== undefined ? s.maxAmount : null,
+          status: 'pending',
+          date: null,
+          signature: null,
+          notes: '',
+          rejectionReason: null,
+        }))
+      : null
+
     const duplicatedLetter = {
       ...sourceLetter,
       id: null,
@@ -356,7 +404,8 @@ export default function App() {
       userName: currentUser?.name || sourceLetter.userName,
       branchId: currentUser?.branchId || sourceLetter.branchId,
       branchName: currentUser?.branchName || sourceLetter.branchName,
-      approvalHistory: null,
+      approvalHistory: duplicatedApprovalSteps,
+      allApprovalSteps: duplicatedApprovalSteps,
       currentStep: 1,
       submitterSignature: null,
       knownBySignature: null,
@@ -365,6 +414,7 @@ export default function App() {
       attachments: Array.isArray(sourceLetter.attachments) ? [...sourceLetter.attachments] : [],
       fieldValues: {
         ...(sourceLetter.fieldValues || {}),
+        allApprovalSteps: duplicatedApprovalSteps,
         submitterSignature: null,
         knownBySignature: null,
       },
@@ -416,18 +466,6 @@ export default function App() {
   }
 
   if (!currentUser) {
-    if (activeMenu === 'gps') {
-      return (
-        <div className="min-h-screen bg-[#dce3ec] py-4 px-2 sm:px-4">
-          <GpsTracker
-            onBack={() => {
-              setActiveMenu('letters')
-              window.location.href = '/'
-            }}
-          />
-        </div>
-      )
-    }
     return (
       <LoginForm
         onLoginSuccess={(user) => {
@@ -545,6 +583,11 @@ export default function App() {
       {activeMenu === 'builder' && (
         selectedTemplateForNew ? (
           <LetterFormBuilder
+            key={
+              editingLetter
+                ? (editingLetter.id || (editingLetter.isDuplicate ? `dup-${editingLetter.duplicatedFromNumber}-${editingLetter.createdAt}` : 'edit-letter'))
+                : (selectedTemplateForNew.id || 'new-template')
+            }
             template={selectedTemplateForNew}
             initialLetter={editingLetter}
             onSaved={handleLetterSavedOrSubmitted}

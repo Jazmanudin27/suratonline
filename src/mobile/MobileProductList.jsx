@@ -157,47 +157,57 @@ export default function MobileProductList({ currentUser }) {
   const totalInactive = products.filter((p) => String(p.status_aktif_produk) === '0').length
 
   return (
-    <div className="space-y-3 pb-24">
-      {/* Top Banner Khusus Mobile */}
-      <div className="bg-gradient-to-r from-blue-700 via-indigo-700 to-slate-900 rounded-2xl p-4 text-white shadow-md shadow-indigo-900/10 border border-blue-500/20">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20 text-white shadow-xs">
-              <Package size={22} className="text-sky-300" />
-            </div>
-            <div>
-              <h2 className="text-base font-extrabold tracking-tight text-white leading-tight">
-                Katalog Master Produk
-              </h2>
-              <p className="text-[11px] text-blue-100/80 font-medium">
-                CV Makmur Permata &bull; Khusus Mobile
-              </p>
-            </div>
-          </div>
-          <span className="px-2.5 py-1 bg-white/15 backdrop-blur-md rounded-xl text-xs font-black border border-white/20">
-            {products.length} Item
+    <div className="space-y-3.5">
+      {/* Quick Summary Strip */}
+      <div className="grid grid-cols-3 gap-2">
+        <button
+          type="button"
+          onClick={() => setStatusFilter('all')}
+          className={`bg-white rounded-2xl p-2.5 border text-left shadow-[0_2px_10px_rgba(15,23,42,0.04)] transition active:scale-[0.98] ${
+            statusFilter === 'all' ? 'border-blue-400 ring-2 ring-blue-100' : 'border-slate-100'
+          }`}
+        >
+          <span className="block text-[9.5px] font-bold text-slate-400 uppercase tracking-wide">
+            Total SKU
           </span>
-        </div>
+          <span className="text-base font-black text-slate-900 tabular-nums mt-0.5 block">
+            {products.length}
+          </span>
+        </button>
 
-        {/* Quick Stats Counter */}
-        <div className="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-white/15">
-          <div className="bg-white/10 rounded-xl p-2 text-center backdrop-blur-xs">
-            <span className="block text-[10px] text-emerald-200 font-semibold uppercase">
-              Produk Aktif
-            </span>
-            <span className="text-base font-black text-white">{totalActive}</span>
-          </div>
-          <div className="bg-white/10 rounded-xl p-2 text-center backdrop-blur-xs">
-            <span className="block text-[10px] text-rose-200 font-semibold uppercase">
-              Non-Aktif
-            </span>
-            <span className="text-base font-black text-white">{totalInactive}</span>
-          </div>
-        </div>
+        <button
+          type="button"
+          onClick={() => setStatusFilter('active')}
+          className={`bg-white rounded-2xl p-2.5 border text-left shadow-[0_2px_10px_rgba(15,23,42,0.04)] transition active:scale-[0.98] ${
+            statusFilter === 'active' ? 'border-emerald-400 ring-2 ring-emerald-100' : 'border-slate-100'
+          }`}
+        >
+          <span className="block text-[9.5px] font-bold text-emerald-600 uppercase tracking-wide">
+            Aktif
+          </span>
+          <span className="text-base font-black text-emerald-700 tabular-nums mt-0.5 block">
+            {totalActive}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setStatusFilter('inactive')}
+          className={`bg-white rounded-2xl p-2.5 border text-left shadow-[0_2px_10px_rgba(15,23,42,0.04)] transition active:scale-[0.98] ${
+            statusFilter === 'inactive' ? 'border-rose-400 ring-2 ring-rose-100' : 'border-slate-100'
+          }`}
+        >
+          <span className="block text-[9.5px] font-bold text-rose-600 uppercase tracking-wide">
+            Non-Aktif
+          </span>
+          <span className="text-base font-black text-rose-700 tabular-nums mt-0.5 block">
+            {totalInactive}
+          </span>
+        </button>
       </div>
 
       {/* Search Input Bar */}
-      <div className="bg-white rounded-2xl p-3 shadow-xs border border-slate-200/80 space-y-2.5">
+      <div className="bg-white rounded-2xl p-3 shadow-[0_2px_10px_rgba(15,23,42,0.04)] border border-slate-100 space-y-2.5">
         <div className="relative">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
@@ -326,7 +336,7 @@ export default function MobileProductList({ currentUser }) {
               <div
                 key={p.kode_produk}
                 onClick={() => setSelectedProduct(p)}
-                className="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs hover:shadow-md transition active:scale-[0.99] cursor-pointer space-y-2.5"
+                className="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:border-blue-200 transition active:scale-[0.99] cursor-pointer space-y-2.5"
               >
                 {/* Header: Nama & Status */}
                 <div className="flex items-start justify-between gap-2">

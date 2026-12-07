@@ -1,5 +1,6 @@
 import * as pdfjsLib from 'pdfjs-dist'
 import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.js?url'
+import { getAuthHeaders } from '../services/api'
 
 // Set worker source locally from Vite bundle (no external CDN to avoid adblocker ERR_BLOCKED_BY_CLIENT)
 if (typeof window !== 'undefined' && pdfjsLib.GlobalWorkerOptions) {
@@ -43,11 +44,14 @@ export async function renderPdfToPages(pdfSource, scale = 1.6) {
       // Fetch URL or binary path
       try {
         let fetchUrl = pdfSource
-        let resp = await fetch(fetchUrl)
+        let resp = await fetch(
+          fetchUrl,
+          fetchUrl.startsWith('/api/') ? { headers: getAuthHeaders() } : undefined
+        )
         if (!resp.ok && fetchUrl.startsWith('/lampiran/')) {
           // Fallback coba lewat /api/lampiran
           fetchUrl = `/api${fetchUrl}`
-          resp = await fetch(fetchUrl)
+          resp = await fetch(fetchUrl, { headers: getAuthHeaders() })
         }
         if (resp.ok) {
           const arrayBuffer = await resp.arrayBuffer()

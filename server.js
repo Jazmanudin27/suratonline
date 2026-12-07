@@ -6,6 +6,8 @@ import path from "path";
 import { fileURLToPath } from "url";
 import fs from "fs";
 import fsPromises from "fs/promises";
+import bcrypt from "bcryptjs";
+import crypto from "crypto";
 
 dotenv.config();
 
@@ -37,6 +39,84 @@ app.use(
 );
 app.use("/public", express.static(path.join(__dirname, "public")));
 
+// Auth Token Helpers (HMAC-SHA256 stateless signed token)
+const AUTH_SECRET = process.env.AUTH_SECRET || "eletter-mp-auth-secret-2026";
+const TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+const signAuthToken = (user) => {
+  const payload = {
+    id: user.id,
+    username: user.username,
+    name: user.name,
+    kodeJabatan: user.kodeJabatan || null,
+    branchId: user.branchId || null,
+    role: user.role || "pemohon",
+    exp: Date.now() + TOKEN_TTL_MS,
+  };
+  const encoded = Buffer.from(JSON.stringify(payload), "utf8").toString(
+    "base64url",
+  );
+  const sig = crypto
+    .createHmac("sha256", AUTH_SECRET)
+    .update(encoded)
+    .digest("base64url");
+  return `${encoded}.${sig}`;
+};
+
+const verifyAuthToken = (token) => {
+  if (!token || typeof token !== "string" || !token.includes(".")) return null;
+  const parts = token.split(".");
+  if (parts.length !== 2) return null;
+  const [encoded, sig] = parts;
+  const expectedSig = crypto
+    .createHmac("sha256", AUTH_SECRET)
+    .update(encoded)
+    .digest("base64url");
+  const sigBuf = Buffer.from(sig);
+  const expectedBuf = Buffer.from(expectedSig);
+  if (
+    sigBuf.length !== expectedBuf.length ||
+    !crypto.timingSafeEqual(sigBuf, expectedBuf)
+  ) {
+    return null;
+  }
+  try {
+    const payload = JSON.parse(
+      Buffer.from(encoded, "base64url").toString("utf8"),
+    );
+    if (!payload || !payload.exp || payload.exp < Date.now()) {
+      return null;
+    }
+    return payload;
+  } catch {
+    return null;
+  }
+};
+
+const requireAuth = (req, res, next) => {
+  if (req.path === "/login" || req.path.startsWith("/public/")) {
+    return next();
+  }
+  const authHeader = req.headers.authorization || "";
+  const rawToken = authHeader.startsWith("Bearer ")
+    ? authHeader.slice(7).trim()
+    : typeof req.query.token === "string"
+      ? req.query.token.trim()
+      : "";
+  const decoded = verifyAuthToken(rawToken);
+  if (!decoded) {
+    return res.status(401).json({
+      success: false,
+      code: "UNAUTHORIZED",
+      message: "Sesi berakhir atau belum login. Silakan login terlebih dahulu.",
+    });
+  }
+  req.user = decoded;
+  next();
+};
+
+app.use("/api", requireAuth);
+
 // MySQL Connection Pool
 const pool = mysql.createPool({
   host: process.env.DB_HOST || "31.97.109.165",
@@ -51,109 +131,11 @@ const pool = mysql.createPool({
   ssl: false,
 });
 
-// Test connection on boot and ensure comments, attachments, default_viewers, and system_settings exist
+// Test connection on boot
 pool
   .getConnection()
-  .then(async (conn) => {
+  .then((conn) => {
     console.log(" [MySQL] Connected successfully to database: portal");
-    try {
-      await conn.query(`ALTER TABLE letters ADD COLUMN comments JSON NULL`);
-      console.log(" [MySQL] Checked/added comments column to letters table");
-    } catch (e) {
-      // Column may already exist
-    }
-    try {
-      await conn.query(`ALTER TABLE letters ADD COLUMN attachments JSON NULL`);
-      console.log(" [MySQL] Checked/added attachments column to letters table");
-    } catch (e) {
-      // Column may already exist
-    }
-    try {
-      await conn.query(
-        `UPDATE letters SET attachments = field_values->'$.attachments' WHERE (attachments IS NULL OR JSON_LENGTH(attachments) = 0) AND field_values->'$.attachments' IS NOT NULL`,
-      );
-      console.log(
-        " [MySQL] Synced existing field_values attachments to attachments column",
-      );
-    } catch (e) {
-      // Ignore if JSON functions differ
-    }
-    try {
-      await conn.query(
-        `ALTER TABLE templates ADD COLUMN default_viewers JSON NULL`,
-      );
-      console.log(
-        " [MySQL] Checked/added default_viewers column to templates table",
-      );
-    } catch (e) {
-      // Column may already exist
-    }
-    try {
-      await conn.query(
-        `ALTER TABLE templates ADD COLUMN has_nominal_limit TINYINT(1) DEFAULT 0`,
-      );
-      await conn.query(
-        `ALTER TABLE templates ADD COLUMN nominal_field VARCHAR(100) NULL`,
-      );
-      console.log(
-        " [MySQL] Checked/added has_nominal_limit and nominal_field columns to templates table",
-      );
-    } catch (e) {
-      // Column may already exist
-    }
-    try {
-      await conn.query(`ALTER TABLE letters ADD COLUMN shared_with JSON NULL`);
-      console.log(" [MySQL] Checked/added shared_with column to letters table");
-    } catch (e) {
-      // Column may already exist
-    }
-    try {
-      await conn.query(
-        `UPDATE letters SET title = UPPER(title) WHERE title IS NOT NULL`,
-      );
-      console.log(" [MySQL] Ensured all letter titles are UPPERCASE");
-    } catch (e) {
-      // Ignore if table letters doesn't exist yet
-    }
-    try {
-      await conn.query(
-        `UPDATE cabang SET nama_pt = 'CV MAKMUR PERMATA' WHERE kode_cabang = 'PST'`,
-      );
-      console.log(" [MySQL] Ensured cabang PST nama_pt is CV MAKMUR PERMATA");
-    } catch (e) {
-      // Ignore
-    }
-    try {
-      await conn.query(`
-        CREATE TABLE IF NOT EXISTS system_settings (
-          key_name VARCHAR(100) NOT NULL PRIMARY KEY,
-          value_data LONGTEXT NULL,
-          updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-      `);
-      console.log(" [MySQL] Checked/created system_settings table");
-    } catch (e) {
-      console.warn(" [MySQL] Table system_settings warning:", e.message);
-    }
-    try {
-      await conn.query(`ALTER TABLE users ADD COLUMN phone VARCHAR(30) NULL`);
-      console.log(" [MySQL] Checked/added phone column to users table");
-    } catch (e) {
-      // Column may already exist
-    }
-
-    try {
-      await conn.query(`
-        CREATE TABLE IF NOT EXISTS categories (
-          id INT AUTO_INCREMENT PRIMARY KEY,
-          name VARCHAR(100) NOT NULL UNIQUE,
-          created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-      `);
-      console.log(" [MySQL] Checked/created categories table");
-    } catch (e) {
-      console.warn(" [MySQL] Table categories warning:", e.message);
-    }
     conn.release();
   })
   .catch((err) => {
@@ -207,8 +189,10 @@ app.put("/api/cabang/:id", async (req, res) => {
        WHERE kode_cabang = ?`,
       [name, address, phone, pt, email, id],
     );
-    cacheStore.delete("cabang");
-    res.json({ success: true, message: "Data cabang berhasil disimpan ke database" });
+    res.json({
+      success: true,
+      message: "Data cabang berhasil disimpan ke database",
+    });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
@@ -219,7 +203,9 @@ app.post("/api/cabang", async (req, res) => {
     const { code, name, address, phone, pt, email } = req.body;
     const cleanCode = (code || "").toUpperCase().trim();
     if (!cleanCode || !name) {
-      return res.status(400).json({ success: false, message: "Kode dan Nama Cabang wajib diisi" });
+      return res
+        .status(400)
+        .json({ success: false, message: "Kode dan Nama Cabang wajib diisi" });
     }
     await pool.query(
       `INSERT INTO cabang (kode_cabang, nama_cabang, alamat_cabang, telepon_cabang, nama_pt, email, status_aktif_cabang)
@@ -232,8 +218,10 @@ app.post("/api/cabang", async (req, res) => {
          email = VALUES(email)`,
       [cleanCode, name, address || "", phone || "", pt || "", email || ""],
     );
-    cacheStore.delete("cabang");
-    res.json({ success: true, message: "Cabang baru berhasil disimpan ke database" });
+    res.json({
+      success: true,
+      message: "Cabang baru berhasil disimpan ke database",
+    });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
@@ -450,7 +438,6 @@ app.post("/api/internal_memo/:id/ack", async (req, res) => {
 // -------------------------------------------------------------
 // 3. AUTHENTICATION & MASTER USERS
 // -------------------------------------------------------------
-import bcrypt from "bcryptjs";
 
 app.post("/api/login", async (req, res) => {
   try {
@@ -528,16 +515,22 @@ app.post("/api/login", async (req, res) => {
       });
     }
 
-    // Clean user response
+    // Clean user response & issue auth token
     delete user.password;
+    const token = signAuthToken(user);
     res.json({
       success: true,
       message: "Login berhasil!",
+      token,
       data: user,
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
+});
+
+app.get("/api/me", (req, res) => {
+  res.json({ success: true, data: req.user });
 });
 
 app.get("/api/users", async (req, res) => {
@@ -610,8 +603,15 @@ app.get("/api/templates", async (req, res) => {
       hasNominalLimit: Boolean(
         r.has_nominal_limit !== undefined && r.has_nominal_limit !== null
           ? r.has_nominal_limit
-          : Array.isArray(typeof r.approval_steps === "string" ? JSON.parse(r.approval_steps) : r.approval_steps) &&
-            (typeof r.approval_steps === "string" ? JSON.parse(r.approval_steps) : r.approval_steps).some((s) => s.maxAmount > 0),
+          : Array.isArray(
+              typeof r.approval_steps === "string"
+                ? JSON.parse(r.approval_steps)
+                : r.approval_steps,
+            ) &&
+              (typeof r.approval_steps === "string"
+                ? JSON.parse(r.approval_steps)
+                : r.approval_steps
+              ).some((s) => s.maxAmount > 0),
       ),
       nominalField: r.nominal_field || "total_biaya",
       createdAt: r.created_at,
@@ -633,108 +633,41 @@ app.post("/api/templates", async (req, res) => {
     const hasNominalLimit = t.hasNominalLimit ? 1 : 0;
     const nominalField = t.nominalField || "total_biaya";
 
-    try {
-      await pool.query(
-        `INSERT INTO templates (id, code, name, category, description, number_format, allowed_branches, is_active, approval_steps, fields, letter_template, default_viewers, has_nominal_limit, nominal_field)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE
-           code = VALUES(code),
-           name = VALUES(name),
-           category = VALUES(category),
-           description = VALUES(description),
-           number_format = VALUES(number_format),
-           allowed_branches = VALUES(allowed_branches),
-           is_active = VALUES(is_active),
-           approval_steps = VALUES(approval_steps),
-           fields = VALUES(fields),
-           letter_template = VALUES(letter_template),
-           default_viewers = VALUES(default_viewers),
-           has_nominal_limit = VALUES(has_nominal_limit),
-           nominal_field = VALUES(nominal_field)`,
-        [
-          id,
-          t.code,
-          t.name,
-          t.category || "Umum",
-          t.description || "",
-          t.numberFormat,
-          allowed,
-          t.isActive !== false ? 1 : 0,
-          steps,
-          fields,
-          t.letterTemplate || "",
-          defaultViewers,
-          hasNominalLimit,
-          nominalField,
-        ],
-      );
-    } catch (insertColErr) {
-      console.warn(" [MySQL] saveTemplate fallback 1:", insertColErr.message);
-      try {
-        await pool.query(
-          `INSERT INTO templates (id, code, name, category, description, number_format, allowed_branches, is_active, approval_steps, fields, letter_template, default_viewers)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-           ON DUPLICATE KEY UPDATE
-             code = VALUES(code),
-             name = VALUES(name),
-             category = VALUES(category),
-             description = VALUES(description),
-             number_format = VALUES(number_format),
-             allowed_branches = VALUES(allowed_branches),
-             is_active = VALUES(is_active),
-             approval_steps = VALUES(approval_steps),
-             fields = VALUES(fields),
-             letter_template = VALUES(letter_template),
-             default_viewers = VALUES(default_viewers)`,
-          [
-            id,
-            t.code,
-            t.name,
-            t.category || "Umum",
-            t.description || "",
-            t.numberFormat,
-            allowed,
-            t.isActive !== false ? 1 : 0,
-            steps,
-            fields,
-            t.letterTemplate || "",
-            defaultViewers,
-          ],
-        );
-      } catch (oldColErr) {
-        console.warn(" [MySQL] saveTemplate fallback 2:", oldColErr.message);
-        await pool.query(
-          `INSERT INTO templates (id, code, name, category, description, number_format, allowed_branches, is_active, approval_steps, fields, letter_template)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-           ON DUPLICATE KEY UPDATE
-             code = VALUES(code),
-             name = VALUES(name),
-             category = VALUES(category),
-             description = VALUES(description),
-             number_format = VALUES(number_format),
-             allowed_branches = VALUES(allowed_branches),
-             is_active = VALUES(is_active),
-             approval_steps = VALUES(approval_steps),
-             fields = VALUES(fields),
-             letter_template = VALUES(letter_template)`,
-          [
-            id,
-            t.code,
-            t.name,
-            t.category || "Umum",
-            t.description || "",
-            t.numberFormat,
-            allowed,
-            t.isActive !== false ? 1 : 0,
-            steps,
-            fields,
-            t.letterTemplate || "",
-          ],
-        );
-      }
-    }
+    await pool.query(
+      `INSERT INTO templates (id, code, name, category, description, number_format, allowed_branches, is_active, approval_steps, fields, letter_template, default_viewers, has_nominal_limit, nominal_field)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE
+         code = VALUES(code),
+         name = VALUES(name),
+         category = VALUES(category),
+         description = VALUES(description),
+         number_format = VALUES(number_format),
+         allowed_branches = VALUES(allowed_branches),
+         is_active = VALUES(is_active),
+         approval_steps = VALUES(approval_steps),
+         fields = VALUES(fields),
+         letter_template = VALUES(letter_template),
+         default_viewers = VALUES(default_viewers),
+         has_nominal_limit = VALUES(has_nominal_limit),
+         nominal_field = VALUES(nominal_field)`,
+      [
+        id,
+        t.code,
+        t.name,
+        t.category || "Umum",
+        t.description || "",
+        t.numberFormat,
+        allowed,
+        t.isActive !== false ? 1 : 0,
+        steps,
+        fields,
+        t.letterTemplate || "",
+        defaultViewers,
+        hasNominalLimit,
+        nominalField,
+      ],
+    );
 
-    cacheStore.delete("templates");
     res.json({ success: true, id, message: "Template berhasil disimpan" });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -742,8 +675,47 @@ app.post("/api/templates", async (req, res) => {
 });
 
 // -------------------------------------------------------------
-// SYSTEM SETTINGS (GLOBAL SETTINGS SEPERTI DEFAULT VIEWERS SEMUA SURAT)
+// SYSTEM SETTINGS (GLOBAL SETTINGS & WHATSAPP SETTINGS)
+// Route spesifik /whatsapp harus terdaftar SEBELUM /:key agar tidak tertimpa
 // -------------------------------------------------------------
+app.get("/api/settings/whatsapp", async (req, res) => {
+  try {
+    const [rows] = await pool.query(
+      `SELECT value_data FROM system_settings WHERE key_name = 'whatsapp_settings'`,
+    );
+    if (rows.length === 0 || !rows[0].value_data) {
+      return res.json({ success: true, data: null });
+    }
+    let data = null;
+    try {
+      data = JSON.parse(rows[0].value_data);
+    } catch {
+      data = null;
+    }
+    res.json({ success: true, data });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+app.post("/api/settings/whatsapp", async (req, res) => {
+  try {
+    const settings = req.body || {};
+    await pool.query(
+      `INSERT INTO system_settings (key_name, value_data)
+       VALUES ('whatsapp_settings', ?)
+       ON DUPLICATE KEY UPDATE value_data = VALUES(value_data), updated_at = CURRENT_TIMESTAMP`,
+      [JSON.stringify(settings)],
+    );
+    res.json({
+      success: true,
+      message: "Pengaturan WhatsApp berhasil disimpan",
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 app.get("/api/settings/:key", async (req, res) => {
   try {
     const { key } = req.params;
@@ -796,7 +768,6 @@ app.patch("/api/templates/:id/toggle", async (req, res) => {
       `UPDATE templates SET is_active = NOT is_active WHERE id = ?`,
       [id],
     );
-    cacheStore.delete("templates");
     res.json({ success: true, message: "Status template diperbarui" });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -821,7 +792,6 @@ app.delete("/api/templates/:id", async (req, res) => {
     }
 
     await pool.query(`DELETE FROM templates WHERE id = ?`, [id]);
-    cacheStore.delete("templates");
     res.json({ success: true, message: "Template berhasil dihapus" });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -855,7 +825,6 @@ app.post("/api/categories", async (req, res) => {
     await pool.query(`INSERT IGNORE INTO categories (name) VALUES (?)`, [
       trimmed,
     ]);
-    cacheStore.delete("categories");
     res.json({
       success: true,
       message: `Kategori "${trimmed}" berhasil disimpan ke database`,
@@ -889,8 +858,6 @@ app.put("/api/categories", async (req, res) => {
       trimmedOld,
     ]);
 
-    cacheStore.delete("categories");
-    cacheStore.delete("templates");
     res.json({
       success: true,
       message: `Kategori "${trimmedOld}" berhasil diubah menjadi "${trimmedNew}" dan template terkait diperbarui`,
@@ -918,7 +885,6 @@ app.delete("/api/categories/:name", async (req, res) => {
     }
 
     await pool.query(`DELETE FROM categories WHERE name = ?`, [decodedName]);
-    cacheStore.delete("categories");
     res.json({
       success: true,
       message: `Kategori "${decodedName}" berhasil dihapus dari database`,
@@ -1021,7 +987,10 @@ app.post("/api/upload-lampiran", async (req, res) => {
 
 app.get("/api/letters", async (req, res) => {
   try {
-    const { userId, userName, username, kodeJabatan } = req.query;
+    const userId = req.user?.id || req.query.userId;
+    const userName = req.user?.name || req.query.userName;
+    const username = req.user?.username || req.query.username;
+    const kodeJabatan = req.user?.kodeJabatan || req.query.kodeJabatan;
 
     const [rows] = await pool.query(
       `SELECT * FROM letters ORDER BY created_at DESC`,
@@ -1113,8 +1082,12 @@ app.get("/api/letters", async (req, res) => {
     // 3. User lain: TIDAK BISA MELIHAT sama sekali (tidak ada fallback cabang / jabatan)
     if (userId || userName || username || kodeJabatan) {
       const uId = String(userId || "").trim();
-      const uName = String(userName || "").trim().toLowerCase();
-      const uUser = String(username || "").trim().toLowerCase();
+      const uName = String(userName || "")
+        .trim()
+        .toLowerCase();
+      const uUser = String(username || "")
+        .trim()
+        .toLowerCase();
       const uKode = String(kodeJabatan || "").trim();
 
       const isJemmyOrJazz =
@@ -1132,56 +1105,89 @@ app.get("/api/letters", async (req, res) => {
           // 1. Pembuat / Pemohon
           const isCreator =
             (uId && String(ltr.userId) === uId) ||
-            (uName && (
-              String(ltr.userName || "").trim().toLowerCase() === uName ||
-              String(ltr.createdBy || "").trim().toLowerCase() === uName
-            ));
+            (uName &&
+              (String(ltr.userName || "")
+                .trim()
+                .toLowerCase() === uName ||
+                String(ltr.createdBy || "")
+                  .trim()
+                  .toLowerCase() === uName));
           if (isCreator) return true;
 
           // Status draft hanya boleh dilihat pembuat
           if (ltr.status === "draft") return false;
 
           // 2. Pihak Mengetahui (Aceng Mengetahui, dll - WAJIB COCOK NAMA / ID)
-          const kName = String(ltr.knownByName || ltr.fieldValues?.knownByName || "").trim().toLowerCase();
+          const kName = String(
+            ltr.knownByName || ltr.fieldValues?.knownByName || "",
+          )
+            .trim()
+            .toLowerCase();
           const kId = String(ltr.fieldValues?.knownById || "");
-          if (kName && uName && (kName === uName || kName.includes(uName) || uName.includes(kName))) return true;
+          if (
+            kName &&
+            uName &&
+            (kName === uName || kName.includes(uName) || uName.includes(kName))
+          )
+            return true;
           if (kId && uId && kId === uId) return true;
 
           // 3. Pejabat Penyetuju (Approval Herdy, Approval Jemmy, dll)
           const isInApproval = (ltr.approvalHistory || []).some((st) => {
-            if (st.specificUserId && String(st.specificUserId) === uId) return true;
-            if (st.specificUserName && String(st.specificUserName).trim().toLowerCase() === uName) return true;
-            if (st.approverName && String(st.approverName).trim().toLowerCase() === uName) return true;
+            if (st.specificUserId && String(st.specificUserId) === uId)
+              return true;
+            if (
+              st.specificUserName &&
+              String(st.specificUserName).trim().toLowerCase() === uName
+            )
+              return true;
+            if (
+              st.approverName &&
+              String(st.approverName).trim().toLowerCase() === uName
+            )
+              return true;
             return false;
           });
           if (isInApproval) return true;
 
           // 4. Tembusan / Allowed Viewers (Eksplisit)
-          const allowed = Array.isArray(ltr.allowedViewers) ? ltr.allowedViewers : [];
+          const allowed = Array.isArray(ltr.allowedViewers)
+            ? ltr.allowedViewers
+            : [];
           const isDirectViewer = allowed.some((v) => {
             if (typeof v === "string" || typeof v === "number") {
               return String(v) === uId || String(v).toLowerCase() === uName;
             }
             if (typeof v === "object" && v !== null) {
               if (v.userId && String(v.userId) === uId) return true;
-              if (v.userName && String(v.userName).trim().toLowerCase() === uName) return true;
+              if (
+                v.userName &&
+                String(v.userName).trim().toLowerCase() === uName
+              )
+                return true;
             }
             return false;
           });
           if (isDirectViewer) return true;
 
           // 5. Dibagikan manual (sharedWith)
-          const isSharedWith = Array.isArray(ltr.sharedWith) && ltr.sharedWith.some((s) => {
-            if (typeof s === "string" || typeof s === "number") {
-              return String(s) === uId || String(s).toLowerCase() === uName;
-            }
-            if (typeof s === "object" && s !== null) {
-              if (s.id && String(s.id) === uId) return true;
-              if (s.userId && String(s.userId) === uId) return true;
-              if (s.userName && String(s.userName).trim().toLowerCase() === uName) return true;
-            }
-            return false;
-          });
+          const isSharedWith =
+            Array.isArray(ltr.sharedWith) &&
+            ltr.sharedWith.some((s) => {
+              if (typeof s === "string" || typeof s === "number") {
+                return String(s) === uId || String(s).toLowerCase() === uName;
+              }
+              if (typeof s === "object" && s !== null) {
+                if (s.id && String(s.id) === uId) return true;
+                if (s.userId && String(s.userId) === uId) return true;
+                if (
+                  s.userName &&
+                  String(s.userName).trim().toLowerCase() === uName
+                )
+                  return true;
+              }
+              return false;
+            });
           if (isSharedWith) return true;
 
           return false;
@@ -1217,17 +1223,10 @@ app.post("/api/letters/:id/share", async (req, res) => {
         : rows[0].field_values || {};
     fVals.sharedWith = cleanSharedWith;
 
-    try {
-      await pool.query(
-        `UPDATE letters SET shared_with = ?, field_values = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-        [JSON.stringify(cleanSharedWith), JSON.stringify(fVals), id],
-      );
-    } catch (colErr) {
-      await pool.query(
-        `UPDATE letters SET field_values = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-        [JSON.stringify(fVals), id],
-      );
-    }
+    await pool.query(
+      `UPDATE letters SET shared_with = ?, field_values = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+      [JSON.stringify(cleanSharedWith), JSON.stringify(fVals), id],
+    );
 
     res.json({
       success: true,
@@ -1284,19 +1283,10 @@ app.post("/api/letters/:id/comments", async (req, res) => {
       : [];
 
     const updated = [...existing, newComment];
-    try {
-      await pool.query(
-        `UPDATE letters SET comments = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-        [JSON.stringify(updated), id],
-      );
-    } catch (colErr) {
-      // Jika kolom comments belum ada, tambahkan kolom lalu coba lagi
-      await pool.query(`ALTER TABLE letters ADD COLUMN comments JSON NULL`);
-      await pool.query(
-        `UPDATE letters SET comments = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-        [JSON.stringify(updated), id],
-      );
-    }
+    await pool.query(
+      `UPDATE letters SET comments = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+      [JSON.stringify(updated), id],
+    );
 
     res.json({ success: true, data: newComment, comments: updated });
   } catch (err) {
@@ -1457,144 +1447,59 @@ const sendWhatsAppNotification = async ({ phone, message }) => {
       };
     }
 
-    const provider = config.provider || "fonnte";
     const apiKey = config.apiKey || "";
+    const endpoint = config.endpoint;
 
     if (!apiKey) {
       return { success: false, message: "API Key WhatsApp belum diisi" };
     }
+    if (!endpoint) {
+      return { success: false, message: "Endpoint WA Gateway belum diatur" };
+    }
 
-    if (provider === "fonnte") {
-      const endpoint = config.endpoint || "https://api.fonnte.com/send";
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-          Authorization: apiKey,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          target: cleanPhone,
-          message: message,
-          countryCode: "62",
-        }),
-      });
-      const result = await response.json();
-      console.log(
-        ` [WhatsApp Fonnte] Sent to ${cleanPhone}:`,
-        result?.status || result?.message || result,
-      );
-      return { success: true, data: result };
-    } else if (provider === "wablas") {
-      const endpoint =
-        config.endpoint || "https://tegal.wablas.com/api/send-message";
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-          Authorization: apiKey,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          phone: cleanPhone,
-          message: message,
-        }),
-      });
-      const result = await response.json();
-      console.log(` [WhatsApp Wablas] Sent to ${cleanPhone}:`, result);
-      return { success: true, data: result };
-    } else {
-      // Generic Webhook / WA Gateway (Aspartech, Baileys, dll)
-      const endpoint = config.endpoint;
-      if (!endpoint)
-        return { success: false, message: "Endpoint kustom belum diatur" };
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "x-api-key": apiKey,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          session: "wasurat",
-          phone: cleanPhone,
-          to: cleanPhone,
-          target: cleanPhone,
-          message: message,
-          text: message,
-        }),
-      });
-      const resultText = await response.text();
-      let result = resultText;
-      try {
-        result = JSON.parse(resultText);
-      } catch {}
-      console.log(
-        ` [WhatsApp Custom] Response from gateway for ${cleanPhone}:`,
-        result,
-      );
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "x-api-key": apiKey,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        session: "wasurat",
+        phone: cleanPhone,
+        to: cleanPhone,
+        target: cleanPhone,
+        message: message,
+        text: message,
+      }),
+    });
+    const resultText = await response.text();
+    let result = resultText;
+    try {
+      result = JSON.parse(resultText);
+    } catch {}
+    console.log(` [WhatsApp Gateway] Response for ${cleanPhone}:`, result);
 
-      if (!response.ok) {
+    if (!response.ok) {
+      return {
+        success: false,
+        message: `Gateway HTTP Error ${response.status}: ${resultText}`,
+      };
+    }
+    if (typeof result === "object" && result !== null) {
+      if (result.success === false || result.status === false || result.error) {
         return {
           success: false,
-          message: `Gateway HTTP Error ${response.status}: ${resultText}`,
+          message: result.message || result.error || "Ditolak gateway",
         };
       }
-      if (typeof result === "object" && result !== null) {
-        if (
-          result.success === false ||
-          result.status === false ||
-          result.error
-        ) {
-          return {
-            success: false,
-            message: result.message || result.error || "Ditolak gateway",
-          };
-        }
-      }
-      return { success: true, data: result };
     }
+    return { success: true, data: result };
   } catch (err) {
     console.warn(" [WhatsApp] Send notification error:", err.message);
     return { success: false, message: err.message };
   }
 };
-
-app.get("/api/settings/whatsapp", async (req, res) => {
-  try {
-    const [rows] = await pool.query(
-      `SELECT value_data FROM system_settings WHERE key_name = 'whatsapp_settings'`,
-    );
-    if (rows.length === 0 || !rows[0].value_data) {
-      return res.json({ success: true, data: null });
-    }
-    let data = null;
-    try {
-      data = JSON.parse(rows[0].value_data);
-    } catch {
-      data = null;
-    }
-    res.json({ success: true, data });
-  } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
-  }
-});
-
-app.post("/api/settings/whatsapp", async (req, res) => {
-  try {
-    const settings = req.body || {};
-    await pool.query(
-      `INSERT INTO system_settings (key_name, value_data)
-       VALUES ('whatsapp_settings', ?)
-       ON DUPLICATE KEY UPDATE value_data = VALUES(value_data), updated_at = CURRENT_TIMESTAMP`,
-      [JSON.stringify(settings)],
-    );
-    res.json({
-      success: true,
-      message: "Pengaturan WhatsApp berhasil disimpan",
-    });
-  } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
-  }
-});
 
 app.post("/api/whatsapp/test", async (req, res) => {
   try {
@@ -1755,74 +1660,39 @@ app.post("/api/letters", async (req, res) => {
     const approvalHistory = JSON.stringify(l.approvalHistory || []);
     const attachmentsJson = JSON.stringify(cleanAttachments);
 
-    try {
-      await pool.query(
-        `INSERT INTO letters (id, template_id, template_code, template_name, letter_number, user_id, user_name, branch_id, branch_name, status, current_step, total_steps, title, field_values, content, approval_history, attachments)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE
-           status = VALUES(status),
-           current_step = VALUES(current_step),
-           total_steps = VALUES(total_steps),
-           title = VALUES(title),
-           field_values = VALUES(field_values),
-           content = VALUES(content),
-           approval_history = VALUES(approval_history),
-           attachments = VALUES(attachments),
-           updated_at = CURRENT_TIMESTAMP`,
-        [
-          id,
-          l.templateId,
-          l.templateCode,
-          l.templateName,
-          l.letterNumber,
-          l.userId,
-          l.userName,
-          l.branchId,
-          l.branchName,
-          l.status || "draft",
-          l.currentStep || 1,
-          l.totalSteps || 1,
-          letterTitle,
-          fieldValues,
-          l.content || "",
-          approvalHistory,
-          attachmentsJson,
-        ],
-      );
-    } catch (insertErr) {
-      // Fallback jika kolom attachments belum ada di tabel letters
-      await pool.query(
-        `INSERT INTO letters (id, template_id, template_code, template_name, letter_number, user_id, user_name, branch_id, branch_name, status, current_step, total_steps, title, field_values, content, approval_history)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE
-           status = VALUES(status),
-           current_step = VALUES(current_step),
-           total_steps = VALUES(total_steps),
-           title = VALUES(title),
-           field_values = VALUES(field_values),
-           content = VALUES(content),
-           approval_history = VALUES(approval_history),
-           updated_at = CURRENT_TIMESTAMP`,
-        [
-          id,
-          l.templateId,
-          l.templateCode,
-          l.templateName,
-          l.letterNumber,
-          l.userId,
-          l.userName,
-          l.branchId,
-          l.branchName,
-          l.status || "draft",
-          l.currentStep || 1,
-          l.totalSteps || 1,
-          letterTitle,
-          fieldValues,
-          l.content || "",
-          approvalHistory,
-        ],
-      );
-    }
+    await pool.query(
+      `INSERT INTO letters (id, template_id, template_code, template_name, letter_number, user_id, user_name, branch_id, branch_name, status, current_step, total_steps, title, field_values, content, approval_history, attachments)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE
+         status = VALUES(status),
+         current_step = VALUES(current_step),
+         total_steps = VALUES(total_steps),
+         title = VALUES(title),
+         field_values = VALUES(field_values),
+         content = VALUES(content),
+         approval_history = VALUES(approval_history),
+         attachments = VALUES(attachments),
+         updated_at = CURRENT_TIMESTAMP`,
+      [
+        id,
+        l.templateId,
+        l.templateCode,
+        l.templateName,
+        l.letterNumber,
+        l.userId,
+        l.userName,
+        l.branchId,
+        l.branchName,
+        l.status || "draft",
+        l.currentStep || 1,
+        l.totalSteps || 1,
+        letterTitle,
+        fieldValues,
+        l.content || "",
+        approvalHistory,
+        attachmentsJson,
+      ],
+    );
 
     res.json({ success: true, id, message: "Surat berhasil disimpan" });
 
@@ -2193,19 +2063,32 @@ app.delete("/api/letters/:id", async (req, res) => {
     let fVals = {};
     let history = [];
     try {
-      fVals = typeof letter.field_values === "string" ? JSON.parse(letter.field_values) : letter.field_values || {};
+      fVals =
+        typeof letter.field_values === "string"
+          ? JSON.parse(letter.field_values)
+          : letter.field_values || {};
     } catch {}
     try {
-      history = typeof letter.approval_history === "string" ? JSON.parse(letter.approval_history) : letter.approval_history || [];
+      history =
+        typeof letter.approval_history === "string"
+          ? JSON.parse(letter.approval_history)
+          : letter.approval_history || [];
     } catch {}
 
-    const isKnownApproved = Boolean(fVals.knownByApproved || fVals.knownByStatus === "approved");
-    const hasStepApproved = Array.isArray(history) && history.some((s) => s.status === "approved");
+    const isKnownApproved = Boolean(
+      fVals.knownByApproved || fVals.knownByStatus === "approved",
+    );
+    const hasStepApproved =
+      Array.isArray(history) && history.some((s) => s.status === "approved");
 
-    if (letter.status === "approved" || (letter.status !== "draft" && (isKnownApproved || hasStepApproved))) {
+    if (
+      letter.status === "approved" ||
+      (letter.status !== "draft" && (isKnownApproved || hasStepApproved))
+    ) {
       return res.status(400).json({
         success: false,
-        message: "Surat tidak dapat dihapus karena sudah ada pejabat yang menyetujui.",
+        message:
+          "Surat tidak dapat dihapus karena sudah ada pejabat yang menyetujui.",
       });
     }
 
@@ -2222,21 +2105,8 @@ app.delete("/api/letters/:id", async (req, res) => {
 });
 
 // -------------------------------------------------------------
-// 6. NOTIFIKASI & AUDIT LOGS
+// 6. AUDIT LOGS
 // -------------------------------------------------------------
-app.get("/api/notifications", async (req, res) => {
-  try {
-    const { user_id } = req.query;
-    const [rows] = await pool.query(
-      `SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 50`,
-      [user_id],
-    );
-    res.json({ success: true, data: rows });
-  } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
-  }
-});
-
 app.get("/api/audit_logs/:letter_id", async (req, res) => {
   try {
     const { letter_id } = req.params;

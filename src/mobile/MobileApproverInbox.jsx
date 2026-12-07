@@ -133,13 +133,13 @@ export default function MobileApproverInbox({
   })
 
   return (
-    <div className="space-y-3 pb-28 px-1">
+    <div className="space-y-3.5">
       {/* Header Info */}
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
             <Inbox size={16} className="text-blue-600" />
-            <span>Inbox Persetujuan</span>
+            <span>Kotak Masuk Persetujuan</span>
           </h2>
           <p className="text-[11px] font-medium text-slate-400">
             {currentUser?.name} &bull; {currentUser?.position || currentUser?.kodeJabatan || 'Approver'}
@@ -148,10 +148,10 @@ export default function MobileApproverInbox({
       </div>
 
       {/* Segmented Control / Tabs */}
-      <div className="bg-slate-200/70 p-1 rounded-xl flex items-center gap-1 text-xs">
+      <div className="bg-slate-200/70 p-1 rounded-2xl flex items-center gap-1 text-xs">
         <button
           onClick={() => setActiveSubTab('pending')}
-          className={`flex-1 py-1.5 rounded-lg font-bold transition flex items-center justify-center gap-1.5 text-xs ${
+          className={`flex-1 py-2 rounded-xl font-bold transition flex items-center justify-center gap-1.5 text-xs ${
             activeSubTab === 'pending'
               ? 'bg-white text-rose-600 shadow-xs'
               : 'text-slate-600 hover:text-slate-900'
@@ -168,7 +168,7 @@ export default function MobileApproverInbox({
 
         <button
           onClick={() => setActiveSubTab('history')}
-          className={`flex-1 py-1.5 rounded-lg font-bold transition flex items-center justify-center gap-1.5 text-xs ${
+          className={`flex-1 py-2 rounded-xl font-bold transition flex items-center justify-center gap-1.5 text-xs ${
             activeSubTab === 'history'
               ? 'bg-white text-blue-600 shadow-xs'
               : 'text-slate-600 hover:text-slate-900'
@@ -190,13 +190,13 @@ export default function MobileApproverInbox({
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           placeholder="Cari surat di inbox..."
-          className="w-full bg-white rounded-xl pl-9 pr-4 py-2.5 text-xs text-slate-800 placeholder-slate-400 border border-slate-200/80 shadow-xs focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+          className="w-full bg-white rounded-2xl pl-9 pr-4 py-2.5 text-xs text-slate-800 placeholder-slate-400 border border-slate-100 shadow-[0_2px_10px_rgba(15,23,42,0.04)] focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
         />
       </div>
 
       {/* Filter Cabang Khusus PST */}
       {isPST && (
-        <div className="flex items-center gap-2 bg-white rounded-xl px-3 py-2 border border-slate-200/80 shadow-xs">
+        <div className="flex items-center gap-2 bg-white rounded-2xl px-3 py-2.5 border border-slate-100 shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
           <Building2 size={15} className="text-blue-600 shrink-0" />
           <span className="text-[11px] font-bold text-slate-500 shrink-0">Cabang:</span>
           <select
@@ -216,7 +216,7 @@ export default function MobileApproverInbox({
 
       {/* Cards List */}
       {filteredList.length === 0 ? (
-        <div className="bg-white rounded-2xl p-8 text-center border border-slate-200/70 shadow-xs mt-2">
+        <div className="bg-white rounded-2xl p-8 text-center border border-slate-100 shadow-[0_2px_10px_rgba(15,23,42,0.04)] mt-2">
           <div className="w-10 h-10 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2">
             {activeSubTab === 'pending' ? <CheckCircle size={20} className="text-emerald-500" /> : <History size={20} />}
           </div>
@@ -241,8 +241,9 @@ export default function MobileApproverInbox({
             return (
               <div
                 key={letter.id}
-                className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs hover:border-blue-300 transition-all duration-200"
+                className="relative bg-white rounded-2xl p-4 pl-5 border border-slate-100 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:border-blue-200 transition-all duration-200 overflow-hidden"
               >
+                <div className={`absolute left-0 top-0 bottom-0 w-1 ${isApproved ? 'bg-emerald-500' : isPendingThisUser ? 'bg-rose-500' : 'bg-blue-600'}`} />
                 {/* Header Card: Nomor & Current Step */}
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useEffect } from 'react'
 import {
   Search,
   X,
@@ -31,6 +31,7 @@ export default function MobileLetterList({
   currentUser,
   letters = [],
   branches = [],
+  initialStatusFilter = 'all',
   onPreviewLetter,
   onOpenChat,
   onApproveLetter,
@@ -39,10 +40,16 @@ export default function MobileLetterList({
   onDuplicateLetter,
 }) {
   const [searchTerm, setSearchTerm] = useState('')
-  const [statusFilter, setStatusFilter] = useState('all') // all, pending, approved, revision
+  const [statusFilter, setStatusFilter] = useState(initialStatusFilter || 'all') // all, pending, approved, revision
   const [branchFilter, setBranchFilter] = useState('all')
   const [approvingLetter, setApprovingLetter] = useState(null)
   const [sharingLetter, setSharingLetter] = useState(null)
+
+  useEffect(() => {
+    if (initialStatusFilter) {
+      setStatusFilter(initialStatusFilter)
+    }
+  }, [initialStatusFilter])
 
   // Cek apakah user adalah PST (Pusat)
   const isPST =
@@ -158,7 +165,7 @@ export default function MobileLetterList({
   ]
 
   return (
-    <div className="space-y-3 pb-28 px-1">
+    <div className="space-y-3.5">
       {/* Header Title & Counter */}
       <div className="flex items-center justify-between">
         <div>
@@ -173,7 +180,7 @@ export default function MobileLetterList({
         <button
           type="button"
           onClick={() => exportLettersToExcel(filteredLetters, { status: statusFilter, branch: branchFilter })}
-          className="px-2.5 py-1.5 bg-emerald-600 active:bg-emerald-700 text-white font-bold text-[11px] rounded-xl flex items-center gap-1 shadow-xs"
+          className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-[11px] rounded-xl flex items-center gap-1.5 shadow-xs transition"
           title="Ekspor ke Excel"
         >
           <Download size={13} />
@@ -189,7 +196,7 @@ export default function MobileLetterList({
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           placeholder="Cari nomor, perihal, atau cabang..."
-          className="w-full bg-white rounded-xl pl-9 pr-8 py-2.5 text-xs text-slate-800 placeholder-slate-400 border border-slate-200/80 shadow-xs focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+          className="w-full bg-white rounded-2xl pl-9 pr-8 py-2.5 text-xs text-slate-800 placeholder-slate-400 border border-slate-100 shadow-[0_2px_10px_rgba(15,23,42,0.04)] focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
         />
         {searchTerm && (
           <button
@@ -203,7 +210,7 @@ export default function MobileLetterList({
 
       {/* Filter Cabang Khusus PST */}
       {isPST && (
-        <div className="flex items-center gap-2 bg-white rounded-xl px-3 py-2 border border-slate-200/80 shadow-xs">
+        <div className="flex items-center gap-2 bg-white rounded-2xl px-3 py-2.5 border border-slate-100 shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
           <Building2 size={15} className="text-blue-600 shrink-0" />
           <span className="text-[11px] font-bold text-slate-500 shrink-0">Cabang:</span>
           <select
@@ -231,9 +238,9 @@ export default function MobileLetterList({
             <button
               key={tab.id}
               onClick={() => setStatusFilter(tab.id)}
-              className={`flex items-center gap-1 px-3 py-1.5 rounded-xl font-bold whitespace-nowrap transition active:scale-95 text-[11px] ${
+              className={`flex items-center gap-1 px-3 py-1.5 rounded-full font-bold whitespace-nowrap transition active:scale-95 text-[11px] ${
                 isActive
-                  ? 'bg-blue-600 text-white shadow-xs'
+                  ? 'bg-blue-600 text-white shadow-sm shadow-blue-600/20'
                   : 'bg-white text-slate-600 border border-slate-200/80 hover:bg-slate-50'
               }`}
             >
@@ -246,7 +253,7 @@ export default function MobileLetterList({
 
       {/* Letters List */}
       {filteredLetters.length === 0 ? (
-        <div className="bg-white rounded-2xl p-8 text-center border border-slate-200/70 shadow-xs mt-2">
+        <div className="bg-white rounded-2xl p-8 text-center border border-slate-100 shadow-[0_2px_10px_rgba(15,23,42,0.04)] mt-2">
           <div className="w-10 h-10 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2">
             <Search size={18} />
           </div>
@@ -268,12 +275,22 @@ export default function MobileLetterList({
 
             const creatorName = letter.userName || letter.creatorName || letter.createdBy || '-'
             const branchName = letter.branchName || letter.branchId || letter.branchCode || '-'
+            const accentColor = isApproved
+              ? 'bg-emerald-500'
+              : isRejected
+              ? 'bg-rose-500'
+              : isRevision
+              ? 'bg-amber-500'
+              : isDraft
+              ? 'bg-slate-400'
+              : 'bg-blue-600'
 
             return (
               <div
                 key={letter.id}
-                className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs hover:border-blue-300 transition-all duration-200"
+                className="relative bg-white rounded-2xl p-4 pl-5 border border-slate-100 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:border-blue-200 transition-all duration-200 overflow-hidden"
               >
+                <div className={`absolute left-0 top-0 bottom-0 w-1 ${accentColor}`} />
                 {/* Header Card: Nomor Surat & Status */}
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">

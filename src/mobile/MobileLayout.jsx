@@ -1,17 +1,17 @@
-import React, { useState } from 'react'
-import MobileHeader from './MobileHeader'
-import MobileBottomNav from './MobileBottomNav'
-import MobileDashboard from './MobileDashboard'
-import MobileLetterList from './MobileLetterList'
-import MobileApproverInbox from './MobileApproverInbox'
-import MobileProfile from './MobileProfile'
-import MobileProductList from './MobileProductList'
-import MobileInternalMemo from './MobileInternalMemo'
-import MobileDocumentReader from './MobileDocumentReader'
-import LetterChatModal from '../components/LetterChatModal'
-import GpsTracker from '../components/GpsTracker'
-import { canUserApproveLetter } from '../components/ApproverInbox'
-import { isLetterVisibleToUser } from '../services/storage'
+import React, { useState } from "react";
+import MobileHeader from "./MobileHeader";
+import MobileBottomNav from "./MobileBottomNav";
+import MobileDashboard from "./MobileDashboard";
+import MobileLetterList from "./MobileLetterList";
+import MobileApproverInbox from "./MobileApproverInbox";
+import MobileProfile from "./MobileProfile";
+import MobileProductList from "./MobileProductList";
+import MobileInternalMemo from "./MobileInternalMemo";
+import MobileDocumentReader from "./MobileDocumentReader";
+import LetterChatModal from "../components/LetterChatModal";
+import GpsTracker from "../components/GpsTracker";
+import { canUserApproveLetter } from "../components/ApproverInbox";
+import { isLetterVisibleToUser } from "../services/storage";
 
 export default function MobileLayout({
   currentUser,
@@ -27,23 +27,27 @@ export default function MobileLayout({
   onOpenInstall,
   onDuplicateLetter,
 }) {
-  const [activeTab, setActiveTab] = useState('dashboard') // 'dashboard' | 'archive' | 'inbox' | 'memo' | 'products' | 'profile'
-  const [archiveFilter, setArchiveFilter] = useState('all')
-  const [chattingLetter, setChattingLetter] = useState(null)
-  const [previewingLetter, setPreviewingLetter] = useState(null)
+  const [activeTab, setActiveTab] = useState("dashboard"); // 'dashboard' | 'archive' | 'inbox' | 'memo' | 'products' | 'profile'
+  const [archiveFilter, setArchiveFilter] = useState("all");
+  const [chattingLetter, setChattingLetter] = useState(null);
+  const [previewingLetter, setPreviewingLetter] = useState(null);
 
   const handleNavigateTab = (tab, filter = null) => {
-    if (tab === 'archive') {
-      setArchiveFilter(filter || 'all')
+    if (tab === "archive") {
+      setArchiveFilter(filter || "all");
     }
-    setActiveTab(tab)
-  }
+    setActiveTab(tab);
+  };
 
   // Filter surat persis seperti di Desktop (Hanya surat yang berhak dilihat user)
-  const visibleLetters = letters.filter((l) => isLetterVisibleToUser(l, currentUser))
+  const visibleLetters = letters.filter((l) =>
+    isLetterVisibleToUser(l, currentUser),
+  );
 
   // Hitung berapa surat yang butuh approval user saat ini
-  const pendingApprovalsCount = visibleLetters.filter((l) => canUserApproveLetter(l, currentUser)).length
+  const pendingApprovalsCount = visibleLetters.filter((l) =>
+    canUserApproveLetter(l, currentUser),
+  ).length;
 
   return (
     <div className="min-h-screen bg-slate-900/80 sm:py-4 flex justify-center text-slate-800 antialiased selection:bg-blue-500 selection:text-white">
@@ -57,13 +61,13 @@ export default function MobileLayout({
           onLogout={onLogout}
           onSwitchToDesktop={onSwitchToDesktop}
           pendingApprovalsCount={pendingApprovalsCount}
-          onOpenInbox={() => handleNavigateTab('inbox')}
+          onOpenInbox={() => handleNavigateTab("inbox")}
           onOpenInstall={onOpenInstall}
         />
 
         {/* Main Content Area (Seamless overlapping curved sheet) */}
-        <main className="relative z-10 flex-1 -mt-5 bg-[#F6F8FC] rounded-t-[28px] px-4 pt-4 pb-24">
-          {activeTab === 'dashboard' && (
+        <main className="relative z-10 flex-1 -mt-5 bg-[#F6F8FC] rounded-t-[20px] px-4 pt-4 pb-24">
+          {activeTab === "dashboard" && (
             <MobileDashboard
               currentUser={currentUser}
               letters={visibleLetters}
@@ -75,7 +79,7 @@ export default function MobileLayout({
             />
           )}
 
-          {activeTab === 'archive' && (
+          {activeTab === "archive" && (
             <MobileLetterList
               currentUser={currentUser}
               letters={visibleLetters}
@@ -90,7 +94,7 @@ export default function MobileLayout({
             />
           )}
 
-          {activeTab === 'inbox' && (
+          {activeTab === "inbox" && (
             <MobileApproverInbox
               currentUser={currentUser}
               letters={visibleLetters}
@@ -104,19 +108,19 @@ export default function MobileLayout({
             />
           )}
 
-          {activeTab === 'memo' && (
+          {activeTab === "memo" && (
             <MobileInternalMemo currentUser={currentUser} />
           )}
 
-          {activeTab === 'products' && (
+          {activeTab === "products" && (
             <MobileProductList currentUser={currentUser} />
           )}
 
-          {activeTab === 'gps' && (
-            <GpsTracker onBack={() => setActiveTab('dashboard')} />
+          {activeTab === "gps" && (
+            <GpsTracker onBack={() => setActiveTab("dashboard")} />
           )}
 
-          {activeTab === 'profile' && (
+          {activeTab === "profile" && (
             <MobileProfile
               currentUser={currentUser}
               onLogout={onLogout}
@@ -144,16 +148,17 @@ export default function MobileLayout({
             onOpenChat={(l) => setChattingLetter(l)}
             onDuplicate={onDuplicateLetter}
             onApprove={(id, note) => {
-              if (onApproveLetter) onApproveLetter(id, note)
+              if (onApproveLetter) onApproveLetter(id, note);
             }}
             onReject={(id, reason) => {
-              if (onRejectLetter) onRejectLetter(id, reason)
+              if (onRejectLetter) onRejectLetter(id, reason);
             }}
             onRequestRevision={(id, note) => {
-              if (onRequestRevision) onRequestRevision(id, note)
+              if (onRequestRevision) onRequestRevision(id, note);
             }}
             onUpdateNotes={(targetIdx, newNote) => {
-              if (onUpdateNotes) onUpdateNotes(previewingLetter.id, targetIdx, newNote)
+              if (onUpdateNotes)
+                onUpdateNotes(previewingLetter.id, targetIdx, newNote);
             }}
           />
         )}
@@ -170,5 +175,5 @@ export default function MobileLayout({
         )}
       </div>
     </div>
-  )
+  );
 }

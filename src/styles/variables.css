@@ -38,12 +38,14 @@
   --text-dim: #94a3b8;
   --text-white: #ffffff;
 
-  /* Modern Radius */
-  --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
+  /* Modern Radius (Selaras standar Tailwind v4 agar tidak terlalu bulat) */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 14px;
+  --radius-3xl: 18px;
   --radius-full: 9999px;
 
   /* Elevation Shadows */

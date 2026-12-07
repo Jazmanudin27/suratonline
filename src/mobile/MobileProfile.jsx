@@ -2,7 +2,6 @@ import React from 'react'
 import {
   Users,
   Building2,
-  Monitor,
   LogOut,
   Shield,
   Briefcase,
@@ -13,7 +12,6 @@ import {
 export default function MobileProfile({
   currentUser,
   onLogout,
-  onSwitchToDesktop,
   onOpenInstall,
 }) {
 
@@ -109,14 +107,6 @@ export default function MobileProfile({
             <span>Pasang Aplikasi (Install PWA)</span>
           </button>
         )}
-
-        <button
-          onClick={onSwitchToDesktop}
-          className="w-full py-2.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 rounded-xl text-xs font-bold shadow-xs flex items-center justify-center gap-1.5 transition active:scale-98"
-        >
-          <Monitor size={14} />
-          <span>Beralih ke Tampilan Desktop</span>
-        </button>
 
         <button
           onClick={onLogout}

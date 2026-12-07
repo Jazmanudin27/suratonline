@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import {
   FileText,
-  Monitor,
   Bell,
   Building2,
   Sun,
@@ -45,7 +44,6 @@ export default function MobileHeader({
   currentUser,
   activeTab = 'dashboard',
   onNavigateTab,
-  onSwitchToDesktop,
   pendingApprovalsCount = 0,
   onOpenInbox,
   onOpenInstall,
@@ -182,15 +180,6 @@ export default function MobileHeader({
               <Download size={14} strokeWidth={2.2} />
             </button>
           )}
-
-          <button
-            type="button"
-            onClick={onSwitchToDesktop}
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition flex items-center justify-center border border-white/15 text-white/90"
-            title="Beralih ke Tampilan Desktop"
-          >
-            <Monitor size={14} strokeWidth={2} />
-          </button>
 
           <button
             type="button"

@@ -97,15 +97,6 @@ export default function AdminLayout({
     }
   }, [])
 
-  const handleGoToMobile = () => {
-    localStorage.setItem('suratajuan_view_mode', 'mobile')
-    if (typeof onSwitchToMobile === 'function') {
-      onSwitchToMobile()
-    } else {
-      window.location.reload()
-    }
-  }
-
   const currentUser = getCurrentUser()
   const notifications = useMemo(() => {
     return getNotifications(currentUser?.id)
@@ -254,17 +245,6 @@ export default function AdminLayout({
 
             {/* Right: Notifikasi & Profil */}
             <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-
-              {/* Tombol Beralih ke Tampilan Mobile */}
-              <button
-                type="button"
-                onClick={handleGoToMobile}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/30 transition text-xs font-semibold shadow-xs"
-                title="Buka Tampilan Khusus Mobile"
-              >
-                <span>📱</span>
-                <span className="hidden sm:inline">Mode Mobile</span>
-              </button>
 
               {/* Tombol Install Aplikasi PWA */}
               {onOpenInstall && (

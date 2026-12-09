@@ -19,6 +19,7 @@ import {
   initializeStorage,
   syncWithDatabase,
   getCurrentUser,
+  setCurrentUser as saveSessionUser,
   clearCurrentUser,
   getLetters,
   getTemplates,
@@ -33,6 +34,7 @@ import {
   canUserEditLetter,
 } from './services/storage'
 import { Copy } from 'lucide-react'
+import { api } from './services/api'
 import { notify } from './utils/alert'
 import { isCrmOrIt, isDirekturUser } from './utils'
 
@@ -61,6 +63,12 @@ export default function App() {
   }
 
   const [currentUser, setCurrentUser] = useState(() => getCurrentUser())
+  const [isBooting, setIsBooting] = useState(() => !getCurrentUser())
+  const [ssoLoading, setSsoLoading] = useState(() => {
+    if (typeof window === 'undefined') return false
+    const sp = new URLSearchParams(window.location.search)
+    return Boolean(sp.get('sso'))
+  })
   const [activeMenu, setActiveMenuState] = useState(getInitialMenu)
   const [letters, setLetters] = useState([])
   const [templates, setTemplates] = useState([])
@@ -143,32 +151,65 @@ export default function App() {
       } catch (e) {}
     }
     localStorage.setItem('suratajuan_active_menu', menu)
-    if (getCurrentUser() && (menu === 'templates' || menu === 'admin-templates' || menu === 'builder')) {
+    if (menu === 'templates' || menu === 'admin-templates' || menu === 'builder') {
       syncWithDatabase().catch(() => {})
     }
   }
 
+  // Tangani SSO auto-login dari Portal (?sso=...)
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search)
+    const ssoToken = sp.get('sso')
+    if (!ssoToken) return
+
+    let active = true
+    const runSso = async () => {
+      try {
+        const res = await api.ssoLogin(ssoToken)
+        sp.delete('sso')
+        const cleanSearch = sp.toString() ? `?${sp.toString()}` : ''
+        window.history.replaceState(
+          {},
+          '',
+          `${window.location.pathname}${cleanSearch}${window.location.hash || ''}`,
+        )
+
+        if (!active) return
+        if (res.success && res.data && res.token) {
+          saveSessionUser(res.data, res.token)
+          setCurrentUser(res.data)
+          refreshAll()
+        } else {
+          notify.warning('SSO Gagal', res.message || 'Silakan login manual.')
+        }
+      } catch {
+        if (active) {
+          notify.warning('SSO Gagal', 'Gagal terhubung ke server untuk auto-login.')
+        }
+      } finally {
+        if (active) setSsoLoading(false)
+      }
+    }
+    runSso()
+    return () => {
+      active = false
+    }
+  }, [])
+
   // Initialize storage once & listen to hash & auth changes
   useEffect(() => {
-    initializeStorage().then(() => {
-      refreshAll()
-    })
+    initializeStorage()
+      .catch(() => {})
+      .finally(() => {
+        refreshAll()
+        setIsBooting(false)
+      })
     refreshAll()
 
     const handleAuthChange = () => {
-      const user = getCurrentUser()
-      setCurrentUser(user)
-      if (user) {
-        refreshAll()
-        syncWithDatabase().catch(() => {})
-      } else {
-        setLetters([])
-        setTemplates([])
-        setBranches([])
-        setPreviewingLetter(null)
-        setEditingLetter(null)
-        setSelectedTemplateForNew(null)
-      }
+      setCurrentUser(getCurrentUser())
+      refreshAll()
+      syncWithDatabase().catch(() => {})
     }
 
     const checkViewParam = () => {
@@ -202,7 +243,7 @@ export default function App() {
       } else if (cleanHash && cleanHash !== activeMenu) {
         setActiveMenuState(cleanHash)
       }
-      if (getCurrentUser() && (cleanHash === 'templates' || cleanHash === 'admin-templates' || cleanHash === 'builder')) {
+      if (cleanHash === 'templates' || cleanHash === 'admin-templates' || cleanHash === 'builder') {
         syncWithDatabase().catch(() => {})
       }
       checkViewParam()
@@ -229,17 +270,13 @@ export default function App() {
       window.location.hash = `#${activeMenu}`
     }
 
-    // Auto-sync berkala dari API database agar revisi/ACC realtime (khusus jika sudah login)
+    // Auto-sync berkala dari API database agar revisi/ACC realtime (khusus data surat saja)
     const pollInterval = setInterval(() => {
-      if (getCurrentUser()) {
-        syncWithDatabase({ lettersOnly: true }).catch(() => {})
-      }
+      syncWithDatabase({ lettersOnly: true }).catch(() => {})
     }, 10000)
 
     const handleFocus = () => {
-      if (getCurrentUser()) {
-        syncWithDatabase({ lettersOnly: true }).catch(() => {})
-      }
+      syncWithDatabase({ lettersOnly: true }).catch(() => {})
     }
 
     window.addEventListener('focus', handleFocus)
@@ -462,6 +499,17 @@ export default function App() {
           window.location.search = ''
         }}
       />
+    )
+  }
+
+  if (ssoLoading || (isBooting && !currentUser)) {
+    return (
+      <div className="min-h-screen bg-[#070d1e] text-white flex flex-col items-center justify-center p-6 gap-3">
+        <div className="w-10 h-10 border-4 border-emerald-400 border-t-transparent rounded-full animate-spin" />
+        <p className="text-sm font-bold tracking-wide text-slate-200">
+          {ssoLoading ? 'Menghubungkan akun dari Portal...' : 'Memuat data pengguna...'}
+        </p>
+      </div>
     )
   }
 

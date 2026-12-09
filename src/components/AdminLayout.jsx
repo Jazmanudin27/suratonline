@@ -17,6 +17,7 @@ import {
   Clock,
   Sparkles,
   ShieldCheck,
+  Search,
   Inbox,
   Mail,
   CheckCheck,
@@ -28,8 +29,10 @@ import {
 } from 'lucide-react'
 import WhatsAppSettingsModal from './WhatsAppSettingsModal'
 import {
+  getUsers,
   getLetters,
   getCurrentUser,
+  setCurrentUser,
   getNotifications,
   markNotificationRead,
   markAllNotificationsRead,
@@ -61,6 +64,7 @@ export default function AdminLayout({
   const [sharedFilter, setSharedFilter] = useState('all') // 'all' | 'unread' | 'read'
   const [readVersion, setReadVersion] = useState(0)
   const [notifVersion, setNotifVersion] = useState(0)
+  const [userSearchTerm, setUserSearchTerm] = useState('')
   const [showWaSettings, setShowWaSettings] = useState(false)
 
   const sharedDropdownRef = useRef(null)
@@ -88,7 +92,24 @@ export default function AdminLayout({
     }
     document.addEventListener('mousedown', handleClickOutside)
 
-    return () => {
+    const filteredUsers = users.filter((u) => {
+    if (!userSearchTerm.trim()) return true
+    const term = userSearchTerm.toLowerCase()
+    const name = (u.name || '').toLowerCase()
+    const position = (u.position || '').toLowerCase()
+    const branch = (u.branchName || u.branchId || '').toLowerCase()
+    const role = (u.role || '').toLowerCase()
+    const username = (u.username || '').toLowerCase()
+    return (
+      name.includes(term) ||
+      position.includes(term) ||
+      branch.includes(term) ||
+      role.includes(term) ||
+      username.includes(term)
+    )
+  })
+
+  return () => {
       window.removeEventListener('shared_read_change', handleReadChange)
       window.removeEventListener('letters_change', handleReadChange)
       window.removeEventListener('notifications_change', handleNotifChange)
@@ -97,6 +118,7 @@ export default function AdminLayout({
     }
   }, [])
 
+  const users = getUsers()
   const currentUser = getCurrentUser()
   const notifications = useMemo(() => {
     return getNotifications(currentUser?.id)
@@ -121,7 +143,24 @@ export default function AdminLayout({
     }
     updateTime()
     const timer = setInterval(updateTime, 1000)
-    return () => clearInterval(timer)
+    const filteredUsers = users.filter((u) => {
+    if (!userSearchTerm.trim()) return true
+    const term = userSearchTerm.toLowerCase()
+    const name = (u.name || '').toLowerCase()
+    const position = (u.position || '').toLowerCase()
+    const branch = (u.branchName || u.branchId || '').toLowerCase()
+    const role = (u.role || '').toLowerCase()
+    const username = (u.username || '').toLowerCase()
+    return (
+      name.includes(term) ||
+      position.includes(term) ||
+      branch.includes(term) ||
+      role.includes(term) ||
+      username.includes(term)
+    )
+  })
+
+  return () => clearInterval(timer)
   }, [])
 
   const toggleFullscreen = () => {
@@ -134,6 +173,11 @@ export default function AdminLayout({
         setIsFullscreen(false)
       }
     }
+  }
+
+  const handleSwitchUser = (user) => {
+    setCurrentUser(user)
+    setShowUserDropdown(false)
   }
 
   const isDirektur = isDirekturUser(currentUser)
@@ -214,6 +258,23 @@ export default function AdminLayout({
         ]
       : []),
   ]
+
+  const filteredUsers = users.filter((u) => {
+    if (!userSearchTerm.trim()) return true
+    const term = userSearchTerm.toLowerCase()
+    const name = (u.name || '').toLowerCase()
+    const position = (u.position || '').toLowerCase()
+    const branch = (u.branchName || u.branchId || '').toLowerCase()
+    const role = (u.role || '').toLowerCase()
+    const username = (u.username || '').toLowerCase()
+    return (
+      name.includes(term) ||
+      position.includes(term) ||
+      branch.includes(term) ||
+      role.includes(term) ||
+      username.includes(term)
+    )
+  })
 
   return (
     <div className="min-h-screen bg-[#dce3ec] flex flex-col font-sans text-slate-800 antialiased">
@@ -416,7 +477,24 @@ export default function AdminLayout({
                           const isRead = isSharedLetterRead(l, currentUser)
                           const shareInfo = getSharedLetterInfo(l, currentUser)
 
-                          return (
+                          const filteredUsers = users.filter((u) => {
+    if (!userSearchTerm.trim()) return true
+    const term = userSearchTerm.toLowerCase()
+    const name = (u.name || '').toLowerCase()
+    const position = (u.position || '').toLowerCase()
+    const branch = (u.branchName || u.branchId || '').toLowerCase()
+    const role = (u.role || '').toLowerCase()
+    const username = (u.username || '').toLowerCase()
+    return (
+      name.includes(term) ||
+      position.includes(term) ||
+      branch.includes(term) ||
+      role.includes(term) ||
+      username.includes(term)
+    )
+  })
+
+  return (
                             <div
                               key={l.id}
                               className={`p-3 transition relative group flex items-start justify-between gap-2.5 cursor-pointer ${
@@ -642,26 +720,83 @@ export default function AdminLayout({
                 </button>
 
                 {showUserDropdown && (
-                  <div className="absolute right-0 mt-2 w-72 bg-white text-slate-800 rounded-xl shadow-2xl border border-slate-200 overflow-hidden z-50 animate-fadeIn">
-                    <div className="p-3.5 bg-slate-50 border-b border-slate-200 space-y-1">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                        Informasi Akun Aktif
+                  <div className="absolute right-0 mt-2 w-80 bg-white text-slate-800 rounded-xl shadow-2xl border border-slate-200 overflow-hidden z-50 animate-fadeIn">
+                    <div className="p-3 bg-slate-50 border-b border-slate-200">
+                      <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block">
+                        Ganti Akun (Pilih Pengguna)
                       </span>
-                      <div className="font-extrabold text-xs text-slate-900 truncate">
-                        {currentUser?.name || 'Pengguna'}
-                      </div>
-                      <div className="text-[11px] text-slate-600 truncate">
-                        {currentUser?.position || currentUser?.roleLabel || '-'}
-                      </div>
-                      <div className="flex items-center justify-between text-[10px] text-slate-500 pt-1">
-                        <span className="font-mono">@{currentUser?.username || '-'}</span>
-                        <span className="font-semibold text-indigo-600">
-                          {currentUser?.branchName || currentUser?.branchId || 'Pusat'}
-                        </span>
+                      <p className="text-[10px] text-slate-400 mt-0.5">
+                        Pilih peran untuk beralih akun langsung tanpa login:
+                      </p>
+                    </div>
+
+                    {/* Input Pencarian Pengguna */}
+                    <div className="p-2 border-b border-slate-200 bg-white">
+                      <div className="relative">
+                        <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          type="text"
+                          value={userSearchTerm}
+                          onChange={(e) => setUserSearchTerm(e.target.value)}
+                          placeholder="Cari nama, jabatan, cabang..."
+                          className="w-full pl-8 pr-7 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-sky-500 focus:bg-white transition"
+                          autoFocus
+                        />
+                        {userSearchTerm && (
+                          <button
+                            type="button"
+                            onClick={() => setUserSearchTerm('')}
+                            className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        )}
                       </div>
                     </div>
 
-                    <div className="p-2.5 bg-white">
+                    <div className="p-1 divide-y divide-slate-100 max-h-72 overflow-y-auto">
+                      {filteredUsers.length > 0 ? (
+                        filteredUsers.map((u) => {
+                          const isSelected = u.id === currentUser?.id
+                          return (
+                            <button
+                              key={u.id}
+                              onClick={() => {
+                                handleSwitchUser(u)
+                                setUserSearchTerm('')
+                              }}
+                              className={`w-full p-2.5 text-left rounded-lg text-xs transition flex items-start gap-2.5 ${
+                                isSelected ? 'bg-sky-50 font-bold text-sky-900' : 'hover:bg-slate-50 text-slate-700'
+                              }`}
+                            >
+                              <div
+                                className={`w-6 h-6 rounded-md flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5 ${
+                                  u.role === 'admin_pusat'
+                                    ? 'bg-purple-100 text-purple-700'
+                                    : u.role === 'approver'
+                                    ? 'bg-amber-100 text-amber-700'
+                                    : 'bg-emerald-100 text-emerald-700'
+                                }`}
+                              >
+                                {u.role === 'admin_pusat' ? 'ADM' : u.role === 'approver' ? 'APP' : 'USR'}
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <span className="block truncate font-semibold">{u.name}</span>
+                                <span className="block text-[10px] text-slate-500 truncate">
+                                  {u.position} &bull; {u.branchName}
+                                </span>
+                              </div>
+                            </button>
+                          )
+                        })
+                      ) : (
+                        <div className="p-4 text-center text-xs text-slate-400">
+                          Pengguna "{userSearchTerm}" tidak ditemukan.
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="p-2 bg-slate-50 border-t border-slate-200">
                       <button
                         type="button"
                         onClick={() => {
@@ -695,7 +830,24 @@ export default function AdminLayout({
           <nav className="flex items-center gap-2 overflow-x-auto scrollbar-none">
             {menuItems.map((item) => {
               const Icon = item.icon
-              return (
+              const filteredUsers = users.filter((u) => {
+    if (!userSearchTerm.trim()) return true
+    const term = userSearchTerm.toLowerCase()
+    const name = (u.name || '').toLowerCase()
+    const position = (u.position || '').toLowerCase()
+    const branch = (u.branchName || u.branchId || '').toLowerCase()
+    const role = (u.role || '').toLowerCase()
+    const username = (u.username || '').toLowerCase()
+    return (
+      name.includes(term) ||
+      position.includes(term) ||
+      branch.includes(term) ||
+      role.includes(term) ||
+      username.includes(term)
+    )
+  })
+
+  return (
                 <button
                   key={item.id}
                   id={`nav-item-${item.id}`}
@@ -736,7 +888,24 @@ export default function AdminLayout({
           <div className="md:hidden bg-slate-950 border-b border-slate-800 px-4 py-3 space-y-2 animate-fadeIn">
             {menuItems.map((item) => {
               const Icon = item.icon
-              return (
+              const filteredUsers = users.filter((u) => {
+    if (!userSearchTerm.trim()) return true
+    const term = userSearchTerm.toLowerCase()
+    const name = (u.name || '').toLowerCase()
+    const position = (u.position || '').toLowerCase()
+    const branch = (u.branchName || u.branchId || '').toLowerCase()
+    const role = (u.role || '').toLowerCase()
+    const username = (u.username || '').toLowerCase()
+    return (
+      name.includes(term) ||
+      position.includes(term) ||
+      branch.includes(term) ||
+      role.includes(term) ||
+      username.includes(term)
+    )
+  })
+
+  return (
                 <button
                   key={item.id}
                   onClick={() => {

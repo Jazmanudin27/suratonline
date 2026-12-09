@@ -64,6 +64,19 @@ export const api = {
     }
   },
 
+  async ssoLogin(sso) {
+    try {
+      const res = await fetch(`${API_BASE}/sso-login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sso }),
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
   // 1. Cabang (17 Cabang Resmi)
   async getCabang() {
     try {

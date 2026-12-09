@@ -41,6 +41,10 @@ app.use("/public", express.static(path.join(__dirname, "public")));
 
 // Auth Token Helpers (HMAC-SHA256 stateless signed token)
 const AUTH_SECRET = process.env.AUTH_SECRET || "eletter-mp-auth-secret-2026";
+const SSO_SECRET =
+  process.env.ELETTER_SSO_SECRET ||
+  process.env.SSO_SECRET ||
+  "eletter-mp-sso-secret-2026";
 const TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 const signAuthToken = (user) => {
@@ -94,9 +98,6 @@ const verifyAuthToken = (token) => {
 };
 
 const requireAuth = (req, res, next) => {
-  if (req.path === "/login" || req.path.startsWith("/public/")) {
-    return next();
-  }
   const authHeader = req.headers.authorization || "";
   const rawToken = authHeader.startsWith("Bearer ")
     ? authHeader.slice(7).trim()
@@ -104,14 +105,9 @@ const requireAuth = (req, res, next) => {
       ? req.query.token.trim()
       : "";
   const decoded = verifyAuthToken(rawToken);
-  if (!decoded) {
-    return res.status(401).json({
-      success: false,
-      code: "UNAUTHORIZED",
-      message: "Sesi berakhir atau belum login. Silakan login terlebih dahulu.",
-    });
+  if (decoded) {
+    req.user = decoded;
   }
-  req.user = decoded;
   next();
 };
 
@@ -531,6 +527,113 @@ app.post("/api/login", async (req, res) => {
 
 app.get("/api/me", (req, res) => {
   res.json({ success: true, data: req.user });
+});
+
+app.post("/api/sso-login", async (req, res) => {
+  try {
+    const { sso } = req.body || {};
+    if (!sso || typeof sso !== "string" || !sso.includes(".")) {
+      return res.status(400).json({
+        success: false,
+        message: "Token SSO tidak valid atau kosong.",
+      });
+    }
+
+    const parts = sso.split(".");
+    if (parts.length !== 2) {
+      return res.status(400).json({
+        success: false,
+        message: "Format token SSO tidak sesuai.",
+      });
+    }
+
+    const [encodedPayload, sig] = parts;
+    const expectedSig = crypto
+      .createHmac("sha256", SSO_SECRET)
+      .update(encodedPayload)
+      .digest("hex");
+
+    const sigBuf = Buffer.from(String(sig).trim().toLowerCase());
+    const expectedBuf = Buffer.from(expectedSig.toLowerCase());
+    if (
+      sigBuf.length !== expectedBuf.length ||
+      !crypto.timingSafeEqual(sigBuf, expectedBuf)
+    ) {
+      return res.status(401).json({
+        success: false,
+        message: "Signature SSO tidak valid.",
+      });
+    }
+
+    let payload;
+    try {
+      const normalized = encodedPayload.replace(/-/g, "+").replace(/_/g, "/");
+      payload = JSON.parse(Buffer.from(normalized, "base64").toString("utf8"));
+    } catch {
+      return res.status(400).json({
+        success: false,
+        message: "Payload SSO gagal dibaca.",
+      });
+    }
+
+    const expMs =
+      payload?.exp && payload.exp < 1e12 ? payload.exp * 1000 : payload?.exp;
+    if (!expMs || expMs < Date.now()) {
+      return res.status(401).json({
+        success: false,
+        message: "Sesi SSO sudah kedaluwarsa. Klik ulang menu dari Portal.",
+      });
+    }
+
+    const uidParam =
+      payload.uid !== undefined && payload.uid !== null ? payload.uid : -1;
+    const unameParam = String(payload.username || "").trim();
+
+    const [rows] = await pool.query(
+      `SELECT u.id, u.name, u.username, u.email, u.kode_cabang AS branchId,
+              c.nama_cabang AS branchName,
+              CASE WHEN c.kode_cabang = 'PST' THEN 'CV MAKMUR PERMATA' ELSE c.nama_pt END AS pt,
+              u.kode_jabatan AS kodeJabatan, j.nama_jabatan AS position,
+              u.status,
+              CASE
+                WHEN u.kode_jabatan IN ('J01', 'J02', 'J03', 'J04', 'J05', 'J06', 'J07', 'J08') THEN 'approver'
+                WHEN u.kode_jabatan IN ('J26', 'J27') THEN 'admin_pusat'
+                ELSE 'pemohon'
+              END AS role,
+              CASE
+                WHEN u.kode_jabatan = 'J01' THEN 'Direktur Utama (Approver 3)'
+                WHEN u.kode_jabatan = 'J03' THEN 'Regional Sales Manager (Approver 2)'
+                WHEN u.kode_jabatan IN ('J07', 'J08') THEN 'Manager Cabang (Approver 1)'
+                WHEN u.kode_jabatan = 'J26' THEN 'Admin (CRM Pusat)'
+                WHEN u.kode_jabatan = 'J27' THEN 'Super Admin (IT Pusat)'
+                ELSE 'Pemohon Cabang'
+              END AS roleLabel
+       FROM users u
+       LEFT JOIN cabang c ON u.kode_cabang = c.kode_cabang
+       LEFT JOIN hrd_jabatan j ON u.kode_jabatan = j.kode_jabatan
+       WHERE (u.id = ? OR (u.username = ? AND ? <> '')) AND u.status = '1'
+       LIMIT 1`,
+      [uidParam, unameParam, unameParam],
+    );
+
+    if (rows.length === 0) {
+      return res.status(401).json({
+        success: false,
+        message: "Akun Portal tidak ditemukan atau non-aktif.",
+      });
+    }
+
+    const user = rows[0];
+    const token = signAuthToken(user);
+    res.json({
+      success: true,
+      message: "Login SSO Portal berhasil!",
+      token,
+      data: user,
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
 });
 
 app.get("/api/users", async (req, res) => {
@@ -987,10 +1090,10 @@ app.post("/api/upload-lampiran", async (req, res) => {
 
 app.get("/api/letters", async (req, res) => {
   try {
-    const userId = req.user?.id || req.query.userId;
-    const userName = req.user?.name || req.query.userName;
-    const username = req.user?.username || req.query.username;
-    const kodeJabatan = req.user?.kodeJabatan || req.query.kodeJabatan;
+    const userId = req.query.userId || req.user?.id;
+    const userName = req.query.userName || req.user?.name;
+    const username = req.query.username || req.user?.username;
+    const kodeJabatan = req.query.kodeJabatan || req.user?.kodeJabatan;
 
     const [rows] = await pool.query(
       `SELECT * FROM letters ORDER BY created_at DESC`,

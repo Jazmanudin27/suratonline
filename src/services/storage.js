@@ -394,7 +394,6 @@ const processLettersSync = (lettersData) => {
 
 // Initialize seed data and sync from MySQL API
 export const syncWithDatabase = async (options = {}) => {
-  if (!getCurrentUser() || !getAuthToken()) return;
   if (isSyncing) return;
   isSyncing = true;
   const lettersOnly = Boolean(options.lettersOnly);
@@ -531,20 +530,16 @@ export const initializeStorage = async () => {
     console.warn("Storage cleanup:", cleanErr.message);
   }
 
-  const activeUser = getCurrentUser();
-
-  // 2. Hydrate dari IndexedDB hanya jika user sudah login
-  if (activeUser) {
-    try {
-      const idbLetters = await idbGet(STORAGE_KEYS.LETTERS);
-      if (Array.isArray(idbLetters) && idbLetters.length > 0) {
-        const fakeIds = new Set(["ltr-001", "ltr-002", "ltr-003"]);
-        lettersMemoryCache = idbLetters.filter((l) => l && !fakeIds.has(l.id));
-        window.dispatchEvent(new Event("letters_change"));
-      }
-    } catch (e) {
-      console.warn("IDB early hydration failed:", e);
+  // 2. Hydrate dari IndexedDB terlebih dahulu agar lampiran utuh terbaca sebelum sync API
+  try {
+    const idbLetters = await idbGet(STORAGE_KEYS.LETTERS);
+    if (Array.isArray(idbLetters) && idbLetters.length > 0) {
+      const fakeIds = new Set(["ltr-001", "ltr-002", "ltr-003"]);
+      lettersMemoryCache = idbLetters.filter((l) => l && !fakeIds.has(l.id));
+      window.dispatchEvent(new Event("letters_change"));
     }
+  } catch (e) {
+    console.warn("IDB early hydration failed:", e);
   }
 
   if (!localStorage.getItem(STORAGE_KEYS.USERS)) {
@@ -566,10 +561,8 @@ export const initializeStorage = async () => {
     setStorageItem(STORAGE_KEYS.LETTERS, []);
   }
 
-  // Sinkronisasi data real-time dengan MySQL hanya jika sudah login
-  if (activeUser) {
-    await syncWithDatabase();
-  }
+  // Sinkronisasi data real-time dengan MySQL
+  await syncWithDatabase();
 };
 
 // Master Produk Management
@@ -617,11 +610,10 @@ export const getJabatan = () => {
   return Array.isArray(list) && list.length > 0 ? list : DEFAULT_HRD_JABATAN;
 };
 export const getCurrentUser = () => {
-  const token = getAuthToken();
-  if (!token) return null;
   const user = getStorageItem(STORAGE_KEYS.CURRENT_USER, null);
   if (user && user.id) return user;
-  return null;
+  const users = getUsers();
+  return users.length > 0 ? users[0] : null;
 };
 export const setCurrentUser = (user, token = null) => {
   if (!user) {

@@ -53,8 +53,12 @@ export default function LoginForm({ onLoginSuccess }) {
       <div className="w-full max-w-md relative z-10 space-y-6">
         {/* Brand Header */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-400 text-slate-950 font-black text-2xl shadow-xl shadow-emerald-500/20 mb-2">
-            MP
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white p-2 shadow-xl shadow-indigo-500/20 border border-white/20 overflow-hidden mb-2">
+            <img
+              src="/Logo.jpeg"
+              alt="Logo CV Makmur Permata"
+              className="w-full h-full object-contain"
+            />
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
             Portal E-Letter MP

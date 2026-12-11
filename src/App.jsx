@@ -38,6 +38,13 @@ import { api } from './services/api'
 import { notify } from './utils/alert'
 import { isCrmOrIt, isDirekturUser } from './utils'
 
+const detectMobileDevice = () => {
+  if (typeof window === 'undefined') return false
+  const ua = navigator.userAgent || ''
+  const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua)
+  return isMobileUA || window.innerWidth < 768
+}
+
 export default function App() {
   const getInitialMenu = () => {
     const user = getCurrentUser()
@@ -74,22 +81,20 @@ export default function App() {
   const [templates, setTemplates] = useState([])
   const [branches, setBranches] = useState([])
 
-  // Mobile mode toggle & detection
-  const [isMobileMode, setIsMobileMode] = useState(() => {
-    const saved = localStorage.getItem('suratajuan_view_mode')
-    if (saved === 'mobile') return true
-    if (saved === 'desktop') return false
-    return typeof window !== 'undefined' && window.innerWidth < 768
-  })
+  // Auto-detect device: HP -> Mobile, PC -> Desktop (abaikan sisa cache view_mode lama)
+  const tempDesktopForBuilderRef = useRef(false)
+  const [isMobileMode, setIsMobileMode] = useState(() => detectMobileDevice())
 
   const switchToMobile = () => {
+    tempDesktopForBuilderRef.current = false
+    localStorage.removeItem('suratajuan_view_mode')
     setIsMobileMode(true)
-    localStorage.setItem('suratajuan_view_mode', 'mobile')
   }
 
-  const switchToDesktop = () => {
+  const switchToDesktop = (temporaryForBuilder = false) => {
+    tempDesktopForBuilderRef.current = Boolean(temporaryForBuilder)
+    localStorage.removeItem('suratajuan_view_mode')
     setIsMobileMode(false)
-    localStorage.setItem('suratajuan_view_mode', 'desktop')
   }
 
   // Selection states
@@ -155,6 +160,58 @@ export default function App() {
       syncWithDatabase().catch(() => {})
     }
   }
+
+  const clearViewParamFromUrl = useCallback(() => {
+    if (typeof window === 'undefined') return
+    try {
+      const sp = new URLSearchParams(window.location.search)
+      let changed = false
+      if (sp.has('view')) {
+        sp.delete('view')
+        changed = true
+      }
+      let newHash = window.location.hash || ''
+      if (newHash.includes('view=')) {
+        const [hashBase, hashQuery] = newHash.split('?')
+        const hsp = new URLSearchParams(hashQuery || '')
+        if (hsp.has('view')) {
+          hsp.delete('view')
+          const qs = hsp.toString()
+          newHash = qs ? `${hashBase}?${qs}` : hashBase
+          changed = true
+        }
+      }
+      if (changed) {
+        const cleanSearch = sp.toString() ? `?${sp.toString()}` : ''
+        window.history.replaceState({}, '', `${window.location.pathname}${cleanSearch}${newHash}`)
+      }
+    } catch {}
+  }, [])
+
+  const closePreviewLetter = useCallback(() => {
+    setPreviewingLetter(null)
+    clearViewParamFromUrl()
+  }, [clearViewParamFromUrl])
+
+  // Sinkronkan mode tampilan otomatis sesuai device (HP = Mobile, PC = Desktop)
+  useEffect(() => {
+    localStorage.removeItem('suratajuan_view_mode')
+    const syncDeviceMode = () => {
+      if (tempDesktopForBuilderRef.current) return
+      setIsMobileMode(detectMobileDevice())
+    }
+    syncDeviceMode()
+    window.addEventListener('resize', syncDeviceMode)
+    return () => window.removeEventListener('resize', syncDeviceMode)
+  }, [])
+
+  // Kembalikan ke mode device asli setelah selesai/keluar dari builder jika sebelumnya dibuka dari HP
+  useEffect(() => {
+    if (activeMenu !== 'builder' && tempDesktopForBuilderRef.current) {
+      tempDesktopForBuilderRef.current = false
+      setIsMobileMode(detectMobileDevice())
+    }
+  }, [activeMenu])
 
   // Tangani SSO auto-login dari Portal (?sso=...)
   useEffect(() => {
@@ -534,11 +591,13 @@ export default function App() {
           currentUser={currentUser}
           letters={letters}
           branches={branches}
+          externalPreviewLetter={previewingLetter}
+          onCloseExternalPreview={closePreviewLetter}
           onLogout={() => {
             clearCurrentUser()
             setCurrentUser(null)
           }}
-          onSwitchToDesktop={switchToDesktop}
+          onSwitchToDesktop={() => switchToDesktop(false)}
           onSwitchUser={(user) => {
             setCurrentUser(user)
             refreshAll()
@@ -573,7 +632,7 @@ export default function App() {
           }}
           onOpenInstall={() => setShowInstallModal(true)}
           onDuplicateLetter={(ltr) => {
-            switchToDesktop()
+            switchToDesktop(true)
             handleDuplicateLetter(ltr)
           }}
         />
@@ -759,7 +818,7 @@ export default function App() {
                   <span>🖨 Cetak</span>
                 </button>
                 <button
-                  onClick={() => setPreviewingLetter(null)}
+                  onClick={closePreviewLetter}
                   className="text-slate-300 hover:text-white px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-semibold"
                 >
                   ✕ Tutup
@@ -770,13 +829,13 @@ export default function App() {
               <LetterDocumentView
                 letter={previewingLetter}
                 auditLogs={getAuditLogs(previewingLetter.id)}
-                onClose={() => setPreviewingLetter(null)}
+                onClose={closePreviewLetter}
                 onEdit={(ltr) => {
-                  setPreviewingLetter(null)
+                  closePreviewLetter()
                   handleEditLetter(ltr)
                 }}
                 onDuplicate={(ltr) => {
-                  setPreviewingLetter(null)
+                  closePreviewLetter()
                   handleDuplicateLetter(ltr)
                 }}
               />
@@ -819,7 +878,7 @@ export default function App() {
                   <button
                     onClick={() => {
                       const ltr = previewingLetter
-                      setPreviewingLetter(null)
+                      closePreviewLetter()
                       handleEditLetter(ltr)
                     }}
                     className="px-3 py-1.5 text-white bg-amber-600 hover:bg-amber-500 rounded-lg text-xs font-bold transition shadow-xs flex items-center gap-1"
@@ -830,7 +889,7 @@ export default function App() {
                 )}
 
                 <button
-                  onClick={() => setPreviewingLetter(null)}
+                  onClick={closePreviewLetter}
                   className="px-4 py-1.5 text-white bg-slate-900 hover:bg-slate-800 rounded-lg text-xs font-bold transition"
                 >
                   Tutup

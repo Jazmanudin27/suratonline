@@ -91,8 +91,8 @@ export default function PwaInstallPrompt({ forceOpen = false, onCloseModal }) {
           <div className="bg-slate-900/95 backdrop-blur-md text-white rounded-2xl p-3.5 shadow-2xl border border-indigo-500/40 flex items-center gap-3">
             <div className="w-11 h-11 rounded-xl bg-white p-1 shrink-0 shadow-inner flex items-center justify-center overflow-hidden border border-slate-200">
               <img
-                src="/icon-192.png"
-                alt="Logo"
+                src="/Logo.jpeg"
+                alt="Logo CV Makmur Permata"
                 className="w-full h-full object-contain"
                 onError={(e) => {
                   e.target.style.display = 'none'
@@ -139,8 +139,8 @@ export default function PwaInstallPrompt({ forceOpen = false, onCloseModal }) {
             {/* Modal Header */}
             <div className="flex items-start justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-slate-50 p-1.5 border border-slate-200 shrink-0 shadow-xs flex items-center justify-center">
-                  <img src="/icon-192.png" alt="Logo" className="w-full h-full object-contain" />
+                <div className="w-12 h-12 rounded-2xl bg-white p-1.5 border border-slate-200 shrink-0 shadow-xs flex items-center justify-center overflow-hidden">
+                  <img src="/Logo.jpeg" alt="Logo CV Makmur Permata" className="w-full h-full object-contain" />
                 </div>
                 <div>
                   <h3 className="font-bold text-slate-800 text-sm">Pasang Aplikasi E-Letter MP</h3>

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import MobileHeader from "./MobileHeader";
 import MobileBottomNav from "./MobileBottomNav";
 import MobileDashboard from "./MobileDashboard";
@@ -17,6 +17,8 @@ export default function MobileLayout({
   currentUser,
   letters = [],
   branches = [],
+  externalPreviewLetter = null,
+  onCloseExternalPreview,
   onLogout,
   onSwitchToDesktop,
   onSwitchUser,
@@ -31,6 +33,12 @@ export default function MobileLayout({
   const [archiveFilter, setArchiveFilter] = useState("all");
   const [chattingLetter, setChattingLetter] = useState(null);
   const [previewingLetter, setPreviewingLetter] = useState(null);
+
+  useEffect(() => {
+    if (externalPreviewLetter) {
+      setPreviewingLetter(externalPreviewLetter);
+    }
+  }, [externalPreviewLetter]);
 
   const handleNavigateTab = (tab, filter = null) => {
     if (tab === "archive") {
@@ -48,6 +56,12 @@ export default function MobileLayout({
   const pendingApprovalsCount = visibleLetters.filter((l) =>
     canUserApproveLetter(l, currentUser),
   ).length;
+
+  const activePreviewLetter = previewingLetter
+    ? visibleLetters.find((l) => l.id === previewingLetter.id) ||
+      letters.find((l) => l.id === previewingLetter.id) ||
+      previewingLetter
+    : null;
 
   return (
     <div className="min-h-screen bg-slate-900/80 sm:py-4 flex justify-center text-slate-800 antialiased selection:bg-blue-500 selection:text-white">
@@ -139,12 +153,15 @@ export default function MobileLayout({
         />
 
         {/* Mobile Document Reader (Card Sheet Mobile-First) */}
-        {previewingLetter && (
+        {activePreviewLetter && (
           <MobileDocumentReader
-            letter={previewingLetter}
+            letter={activePreviewLetter}
             currentUser={currentUser}
             branches={branches}
-            onClose={() => setPreviewingLetter(null)}
+            onClose={() => {
+              setPreviewingLetter(null);
+              if (onCloseExternalPreview) onCloseExternalPreview();
+            }}
             onOpenChat={(l) => setChattingLetter(l)}
             onDuplicate={onDuplicateLetter}
             onApprove={(id, note) => {
@@ -158,7 +175,7 @@ export default function MobileLayout({
             }}
             onUpdateNotes={(targetIdx, newNote) => {
               if (onUpdateNotes)
-                onUpdateNotes(previewingLetter.id, targetIdx, newNote);
+                onUpdateNotes(activePreviewLetter.id, targetIdx, newNote);
             }}
           />
         )}

@@ -40,9 +40,24 @@ import { isCrmOrIt, isDirekturUser } from './utils'
 
 const detectMobileDevice = () => {
   if (typeof window === 'undefined') return false
+  if (navigator.userAgentData?.mobile) return true
   const ua = navigator.userAgent || ''
-  const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua)
-  return isMobileUA || window.innerWidth < 768
+  const isMobileUA =
+    /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|HarmonyOS|MiuiBrowser|SamsungBrowser|HeyTapBrowser|VivoBrowser|OppoBrowser|HuaweiBrowser|UCBrowser/i.test(
+      ua,
+    )
+  const isCoarseNoHover = Boolean(
+    window.matchMedia &&
+      window.matchMedia('(pointer: coarse) and (hover: none)').matches,
+  )
+  const hasFinePointer = Boolean(
+    window.matchMedia && window.matchMedia('(pointer: fine)').matches,
+  )
+  const isSmallTouchScreen =
+    (navigator.maxTouchPoints || 0) > 0 &&
+    !hasFinePointer &&
+    Math.min(window.screen?.width || 9999, window.screen?.height || 9999) <= 820
+  return isMobileUA || isCoarseNoHover || isSmallTouchScreen || window.innerWidth < 768
 }
 
 export default function App() {
@@ -260,6 +275,7 @@ export default function App() {
       .finally(() => {
         refreshAll()
         setIsBooting(false)
+        checkViewParam()
       })
     refreshAll()
 
@@ -317,6 +333,22 @@ export default function App() {
     const handleLettersChange = () => {
       setLetters(getLetters())
       checkViewParam()
+    }
+
+    // Tangani PWA Link Capturing (launchQueue API) saat link dibuka ke aplikasi terpasang
+    if ('launchQueue' in window && window.launchQueue?.setConsumer) {
+      window.launchQueue.setConsumer((launchParams) => {
+        if (launchParams?.targetURL) {
+          try {
+            const parsed = new URL(launchParams.targetURL)
+            const targetId = parsed.searchParams.get('view')
+            if (targetId) {
+              const target = getLetters().find((l) => l.id === targetId)
+              if (target) setPreviewingLetter(target)
+            }
+          } catch {}
+        }
+      })
     }
 
     // Periksa parameter view saat pertama kali dimuat

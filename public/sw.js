@@ -1,5 +1,5 @@
 // Service Worker for Surat Ajuan PWA
-const CACHE_NAME = "suratajuan-pwa-v2";
+const CACHE_NAME = "suratajuan-pwa-v3";
 
 // Core assets to pre-cache
 const PRECACHE_ASSETS = ["/", "/index.html", "/manifest.json", "/Logo.jpeg"];

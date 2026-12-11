@@ -1830,7 +1830,7 @@ app.post("/api/letters", async (req, res) => {
               pemohon: l.userName,
               cabang: l.branchName,
               actionText: "Tinjau & Berikan Persetujuan",
-              actionUrl: `${appUrl}/#letters?view=${id}`,
+              actionUrl: `${appUrl}/?view=${id}`,
             });
             await sendWhatsAppNotification({
               phone: targetPhone,
@@ -1944,7 +1944,7 @@ app.post("/api/letters/:id/decision", async (req, res) => {
                 penyetuju: `Disetujui Pihak Mengetahui (${userName})`,
                 catatan: notes,
                 actionText: "Tinjau & Otorisasi Surat",
-                actionUrl: `${appUrl}/#letters?view=${id}`,
+                actionUrl: `${appUrl}/?view=${id}`,
               });
               await sendWhatsAppNotification({
                 phone: nextPhone,
@@ -1961,7 +1961,7 @@ app.post("/api/letters/:id/decision", async (req, res) => {
               penyetuju: `Diminta oleh ${userName}`,
               catatan: notes || "Perlu perbaikan data pengajuan",
               actionText: "Buka Portal Untuk Memperbaiki Surat",
-              actionUrl: `${appUrl}/#letters?view=${id}`,
+              actionUrl: `${appUrl}/?view=${id}`,
             });
             await sendWhatsAppNotification({
               phone: applicantPhone,
@@ -2072,7 +2072,7 @@ app.post("/api/letters/:id/decision", async (req, res) => {
                 penyetuju: `${userName} (SAH & TERVERIFIKASI)`,
                 catatan: notes,
                 actionText: "Unduh & Cetak Dokumen PDF Resmi",
-                actionUrl: `${appUrl}/#letters?view=${id}`,
+                actionUrl: `${appUrl}/?view=${id}`,
               });
               await sendWhatsAppNotification({
                 phone: applicantPhone,
@@ -2098,7 +2098,7 @@ app.post("/api/letters/:id/decision", async (req, res) => {
                 penyetuju: `Disetujui tahap sebelumnya oleh ${userName}`,
                 catatan: notes,
                 actionText: "Tinjau & Otorisasi Dokumen",
-                actionUrl: `${appUrl}/#letters?view=${id}`,
+                actionUrl: `${appUrl}/?view=${id}`,
               });
               await sendWhatsAppNotification({
                 phone: nextPhone,
@@ -2116,7 +2116,7 @@ app.post("/api/letters/:id/decision", async (req, res) => {
             penyetuju: `Diminta oleh ${userName}`,
             catatan: notes || "Perlu perbaikan data pengajuan",
             actionText: "Buka Portal Untuk Memperbaiki Surat",
-            actionUrl: `${appUrl}/#letters?view=${id}`,
+            actionUrl: `${appUrl}/?view=${id}`,
           });
           await sendWhatsAppNotification({
             phone: applicantPhone,

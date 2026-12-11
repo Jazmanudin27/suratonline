@@ -1,10 +1,15 @@
 {
+  "id": "/",
   "name": "E-Letter MP - CV Makmur Permata",
   "short_name": "E-Letter MP",
   "description": "Aplikasi Pengajuan Surat Online E-Letter MP CV Makmur Permata",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "handle_links": "preferred",
+  "launch_handler": {
+    "client_mode": ["navigate-existing", "auto"]
+  },
   "orientation": "portrait-primary",
   "background_color": "#ffffff",
   "theme_color": "#4f46e5",

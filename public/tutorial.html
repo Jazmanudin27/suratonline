@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tutorial Penggunaan E-Letter MP — CV Makmur Permata</title>
+  <link rel="icon" type="image/jpeg" href="Logo.jpeg" />
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --navy: #0f172a;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --indigo: #4f46e5;
+      --emerald: #059669;
+      --amber: #d97706;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --radius: 12px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: linear-gradient(135deg, #0b132b 0%, #1e293b 100%);
+      color: #fff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 6px 20px rgba(2, 6, 23, 0.25);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .brand-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .brand-fallback {
+      display: none;
+      font-weight: 900;
+      font-size: 14px;
+      color: var(--blue-dark);
+      letter-spacing: 0.04em;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-print {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.35);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-print:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .btn-open-app {
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      transition: background 0.15s ease;
+    }
+
+    .btn-open-app:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    /* Quick Jump Nav */
+    .quick-nav {
+      background: #0b132b;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .quick-nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 8px 20px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .quick-nav-inner::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-pill {
+      text-decoration: none;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .nav-pill:hover,
+    .nav-pill.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: #60a5fa;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Intro Hero */
+    .hero {
+      background: linear-gradient(135deg, #1d4ed8 0%, #4338ca 55%, #0f172a 100%);
+      color: #fff;
+      border-radius: 14px;
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .hero h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .hero p {
+      margin: 0;
+      font-size: 13.5px;
+      color: #dbeafe;
+    }
+
+    .flow-pills {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .flow-pill {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .flow-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #10b981;
+      color: #fff;
+      font-weight: 800;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Step Card */
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      scroll-margin-top: 118px;
+    }
+
+    .step-header {
+      padding: 16px 22px;
+      background: linear-gradient(to right, #f8fafc, #ffffff);
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .step-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .step-number {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--blue), var(--indigo));
+      color: #fff;
+      font-weight: 900;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+    }
+
+    .step-header h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .step-header .step-sub {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .step-route {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: #1e40af;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .step-body {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Original Screenshot Figure */
+    .shot-box {
+      margin: 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.1);
+    }
+
+    .shot-box img {
+      display: block;
+      max-width: 100%;
+      width: auto;
+      height: auto;
+      margin: 0 auto;
+      image-rendering: -webkit-optimize-contrast;
+      cursor: zoom-in;
+      transition: opacity 0.15s ease;
+    }
+
+    .shot-box img:hover {
+      opacity: 0.96;
+    }
+
+    .shot-caption {
+      background: #f8fafc;
+      border-top: 1px solid var(--border-light);
+      padding: 8px 14px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .zoom-hint {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--blue-dark);
+      cursor: pointer;
+    }
+
+    /* Step Explanations */
+    .guide-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 10px;
+    }
+
+    .guide-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+    }
+
+    .guide-item-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    .step-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .guide-item p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .tip-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid var(--blue);
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 12.5px;
+      color: #1e3a8a;
+    }
+
+    .warn-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid var(--amber);
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 12.5px;
+      color: #78350f;
+    }
+
+    /* Matrix & Legend Tables */
+    .std-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .std-table th {
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .std-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-light);
+      background: #fff;
+    }
+
+    .std-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .num-right {
+      text-align: right !important;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 700;
+    }
+
+    /* Action Icons Grid */
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+    }
+
+    .legend-card {
+      border: 1px solid var(--border-light);
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .act-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .bg-emerald { background: #059669; }
+    .bg-slate { background: #334155; }
+    .bg-amber { background: #f59e0b; }
+    .bg-sky { background: #0284c7; }
+    .bg-indigo { background: #4f46e5; }
+    .bg-cyan { background: #0891b2; }
+    .bg-violet { background: #7c3aed; }
+    .bg-rose { background: #e11d48; }
+
+    /* Lightbox Modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(2, 6, 23, 0.88);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-inner {
+      position: relative;
+      max-width: 1200px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lightbox-inner img {
+      max-width: 100%;
+      max-height: 82vh;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .lightbox-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #e2e8f0;
+      font-size: 13px;
+    }
+
+    .lightbox-close {
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .lightbox-close:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--subtle);
+      font-size: 12px;
+      padding: 12px 20px 30px;
+    }
+
+    @media (max-width: 780px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+      .step-header,
+      .step-body {
+        padding: 14px 16px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+      .topbar-actions,
+      .quick-nav,
+      .zoom-hint,
+      .lightbox {
+        display: none !important;
+      }
+      .topbar {
+        position: static;
+        box-shadow: none;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .container {
+        padding: 12px 0;
+        gap: 16px;
+      }
+      .step-card,
+      .hero {
+        box-shadow: none;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo-wrap">
+          <img
+            src="Logo.jpeg"
+            alt="Logo CV Makmur Permata"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+          />
+          <span class="brand-fallback">MP</span>
+        </div>
+        <div>
+          <h1>Panduan Penggunaan E-Letter MP</h1>
+          <p>CV Makmur Permata &bull; Tutorial Pengajuan, Editor Word, &amp; Pemantauan Surat</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <a href="/" class="btn-open-app">Buka Aplikasi E-Letter</a>
+        <button type="button" class="btn-print" onclick="window.print()">
+          <span>Cetak / Simpan PDF</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="quick-nav" aria-label="Navigasi Langkah">
+      <div class="quick-nav-inner">
+        <a class="nav-pill active" href="#langkah-1">1. Pilih Template</a>
+        <a class="nav-pill" href="#langkah-2">2. Isi Form &amp; Approver</a>
+        <a class="nav-pill" href="#langkah-3">3. Pratinjau &amp; Lampiran</a>
+        <a class="nav-pill" href="#langkah-4">4. Edit di Word &amp; Kirim</a>
+        <a class="nav-pill" href="#langkah-5">5. Pantau Arsip &amp; Notif</a>
+        <a class="nav-pill" href="#matriks-nominal">Matriks Limit Nominal</a>
+        <a class="nav-pill" href="#legenda-aksi">Arti Tombol Aksi</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- Ringkasan Alur -->
+    <section class="hero">
+      <div>
+        <span class="hero-badge">Panduan Resmi Pengguna</span>
+        <h2>Cara Membuat &amp; Mengirim Surat Ajuan di E-Letter MP</h2>
+        <p>
+          Ikuti 5 langkah bergambar di bawah ini untuk membuat surat ajuan baru dari katalog template, mengatur pejabat penyetuju, mengedit isi surat ala Microsoft Word, hingga memantau status persetujuan secara real-time.
+        </p>
+      </div>
+      <div class="flow-pills">
+        <div class="flow-pill"><span class="flow-num">1</span><span>Pilih Template Surat</span></div>
+        <div class="flow-pill"><span class="flow-num">2</span><span>Isi Form &amp; Penyetuju</span></div>
+        <div class="flow-pill"><span class="flow-num">3</span><span>Review &amp; Lampiran</span></div>
+        <div class="flow-pill"><span class="flow-num">4</span><span>Edit Word &amp; Kirim</span></div>
+        <div class="flow-pill"><span class="flow-num">5</span><span>Pantau di Daftar Arsip</span></div>
+      </div>
+    </section>
+
+    <!-- LANGKAH 1 -->
+    <section id="langkah-1" class="step-card">
+      <div class="step-header">
+        <div class="step-title-group">
+          <div class="step-number">1</div>
+          <div>
+            <h3>Pilih Template Surat di Menu &ldquo;Buat Surat Ajuan&rdquo;</h3>
+            <p class="step-sub">Buka katalog template resmi atau buat surat bebas jika format belum tersedia.</p>
+          </div>
+        </div>
+        <span class="step-route">/#templates</span>
+      </div>
+
+      <div class="step-body">
+        <figure class="shot-box">
+          <img
+            src="tutorial/step1.png"
+            alt="Tampilan Katalog Template Surat Pengajuan di menu Buat Surat Ajuan"
+            data-caption="Langkah 1: Halaman Katalog Template Surat Pengajuan"
+          />
+          <figcaption class="shot-caption">
+            <span>Tampilan halaman <strong>Buat Surat Ajuan</strong> &mdash; Katalog Template Surat Pengajuan.</span>
+            <span class="zoom-hint" role="button" tabindex="0">Klik gambar untuk perbesar</span>
+          </figcaption>
+        </figure>
+
+        <ul class="guide-list">
+          <li class="guide-item">
+            <div class="guide-item-head"><span class="step-dot">1</span>Cari atau Filter Kategori</div>
+            <p>Ketik nama pengajuan di kotak pencarian kiri atas, atau pilih dropdown <strong>Kategori</strong> (IT, Keuangan, Marketing, HRD, dll) di kanan.</p>
+          </li>
+          <li class="guide-item">
+            <div class="guide-item-head"><span class="step-dot">2</span>Pratinjau &amp; Pilih Template</div>
+            <p>Klik ikon mata hijau untuk mengintip contoh format surat, lalu klik tombol biru <strong>Gunakan &rarr;</strong> pada baris pengajuan yang diinginkan.</p>
+          </li>
+          <li class="guide-item">
+            <div class="guide-item-head"><span class="step-dot">3</span>Gunakan &ldquo;Buat Surat Bebas&rdquo;</div>
+            <p>Jika jenis pengajuan bersifat khusus dan belum tersedia di tabel katalog, klik tombol biru <strong>Buat Surat Bebas</strong> di kanan atas.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- LANGKAH 2 -->
+    <section id="langkah-2" class="step-card">
+      <div class="step-header">
+        <div class="step-title-group">
+          <div class="step-number">2</div>
+          <div>
+            <h3>Lengkapi &ldquo;Form Isian&rdquo; &amp; Jalur Persetujuan</h3>
+            <p class="step-sub">Periksa nomor surat otomatis, isi nominal jika ada pengeluaran biaya, dan cek pejabat penyetuju.</p>
+          </div>
+        </div>
+        <span class="step-route">/#builder (1 Form Isian)</span>
+      </div>
+
+      <div class="step-body">
+        <figure class="shot-box">
+          <img
+            src="tutorial/step2.png"
+            alt="Tampilan Penyusunan Surat Ajuan pada Tab 1 Form Isian"
+            data-caption="Langkah 2: Halaman Penyusunan Surat Ajuan — Form Isian & Jalur Persetujuan"
+          />
+          <figcaption class="shot-caption">
+            <span>Tampilan tab <strong>1 Form Isian</strong> untuk pengisian data surat, nominal, pihak mengetahui, dan approver.</span>
+            <span class="zoom-hint" role="button" tabindex="0">Klik gambar untuk perbesar</span>
+          </figcaption>
+        </figure>
+
+        <ul class="guide-list">
+          <li class="guide-item">
+            <div class="guide-item-head"><span class="step-dot">1</span>No. Surat, Perihal &amp; Nominal</div>
+            <p><strong>No. Surat</strong> terisi otomatis sesuai cabang &amp; bulan. Bila pengajuan berisi nominal biaya, isi kotak kuning <strong>Nominal Pengajuan</strong> agar jalur approver menyesuaikan.</p>
+          </li>
+          <li class="guide-item">
+            <div class="guide-item-head"><span class="step-dot">2</span>Tanda Tangan &ldquo;Mengetahui&rdquo;</div>
+            <p>Aktifkan toggle bila perlu paraf <strong>Mengetahui</strong> dari manager cabang (otomatis wajib untuk Operation Manager, opsional untuk SMM).</p>
+          </li>
+          <li class="guide-item">
+            <div class="guide-item-head"><span class="step-dot">3</span>Jalur Persetujuan &amp; Tembusan</div>
+            <p>Periksa daftar pejabat penyetuju. Anda dapat menambah pembaca tembusan lewat tombol <strong>+ Tambah / Pilih Pembaca</strong>.</p>
+          </li>
+          <li class="guide-item">
+            <div class="guide-item-head"><span class="step-dot">4</span>Lanjut ke Review Surat</div>
+            <p>Setelah semua kolom wajib terisi, klik tombol hijau <strong>Lanjut ke Review Surat &rarr;</strong> di kanan bawah.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- LANGKAH 3 -->
+    <section id="langkah-3" class="step-card">
+      <div class="step-header">
+        <div class="step-title-group">
+          <div class="step-number">3</div>
+          <div>
+            <h3>Pratinjau Dokumen Resmi &amp; Kelola Lampiran</h3>
+            <p class="step-sub">Periksa kop surat, nomor, perihal, serta unggah lampiran foto/PDF sebelum diedit atau dikirim.</p>
+          </div>
+        </div>
+        <span class="step-route">/#builder (2 Pratinjau &amp; Review)</span>
+      </div>
+
+      <div class="step-body">
+        <figure class="shot-box">
+          <img
+            src="tutorial/step3.png"
+            alt="Tampilan Pratinjau Dokumen Resmi sebelum dikirim"
+            data-caption="Langkah 3: Halaman 2 Pratinjau & Review Surat beserta tombol Edit Isi Surat (Word) & Lampiran"
+          />
+          <figcaption class="shot-caption">
+            <span>Tampilan tab <strong>2 Pratinjau &amp; Review Surat</strong> sebelum pengajuan dikirim.</span>
+            <span class="zoom-hint" role="button" tabindex="0">Klik gambar untuk perbesar</span>
+          </figcaption>
+        </figure>
+
+        <ul class="guide-list">
+          <li class="guide-item">
+            <div class="guide-item-head"><span class="step-dot">1</span>Klik &ldquo;Edit Isi Surat (Word)&rdquo;</div>
+            <p>Tekan tombol biru <strong>Edit Isi Surat (Word)</strong> untuk mengisi isi surat, tujuan <em>Kepada</em>, atau menempel tabel data.</p>
+          </li>
+          <li class="guide-item">
+            <div class="guide-item-head"><span class="step-dot">2</span>Kelola Lampiran &amp; Foto</div>
+            <p>Klik <strong>Kelola Lampiran &amp; Foto</strong> jika perlu menyertakan file PDF, Excel, atau foto nota/bukti pendukung.</p>
+          </li>
+          <li class="guide-item">
+            <div class="guide-item-head"><span class="step-dot">3</span>Simpan Draft atau Kirim Ajuan</div>
+            <p>Klik <strong>Simpan Draft</strong> bila surat belum selesai, atau klik tombol hijau <strong>Kirim Ajuan</strong> di kanan atas jika sudah siap dikirim.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- LANGKAH 4 -->
+    <section id="langkah-4" class="step-card">
+      <div class="step-header">
+        <div class="step-title-group">
+          <div class="step-number">4</div>
+          <div>
+            <h3>Edit Isi Surat di Editor Ala Microsoft Word &amp; Kirim</h3>
+            <p class="step-sub">Tulis isi pengajuan secara rapi di editor layar penuh, lalu klik Selesai &amp; Review dan Kirim Ajuan.</p>
+          </div>
+        </div>
+        <span class="step-route">Editor Word Layar Penuh</span>
+      </div>
+
+      <div class="step-body">
+        <figure class="shot-box">
+          <img
+            src="tutorial/step4.png"
+            alt="Tampilan Editor Isi Surat ala Microsoft Word"
+            data-caption="Langkah 4: Editor Word Layar Penuh dengan toolbar Paste, Excel, Kolom Rapi, Tabel, dan Selesai & Review"
+          />
+          <figcaption class="shot-caption">
+            <span>Tampilan <strong>Editor Word Layar Penuh</strong> untuk mengedit isi surat pengajuan.</span>
+            <span class="zoom-hint" role="button" tabindex="0">Klik gambar untuk perbesar</span>
+          </figcaption>
+        </figure>
+
+        <ul class="guide-list">
+          <li class="guide-item">
+            <div class="guide-item-head"><span class="step-dot">1</span>Tempel Tabel dari Excel</div>
+            <p>Salin sel dari Microsoft Excel lalu klik tombol <strong>Excel</strong> (atau tekan Ctrl+V) di toolbar agar tabel masuk rapi ke badan surat.</p>
+          </li>
+          <li class="guide-item">
+            <div class="guide-item-head"><span class="step-dot">2</span>Biodata Sejajar Pakai &ldquo;Kolom Rapi (Tab)&rdquo;</div>
+            <p>Klik <strong>Kolom Rapi (Tab)</strong> untuk membuat daftar bertitik dua sejajar otomatis tanpa mengetik spasi manual.</p>
+          </li>
+          <li class="guide-item">
+            <div class="guide-item-head"><span class="step-dot">3</span>Sisipkan Tabel atau Gambar</div>
+            <p>Gunakan tombol <strong>+ Tabel (3x3)</strong> atau <strong>Gambar</strong> bila ingin menambahkan tabel rincian atau foto langsung di dalam surat.</p>
+          </li>
+          <li class="guide-item">
+            <div class="guide-item-head"><span class="step-dot">4</span>Selesai &amp; Kirim Ajuan</div>
+            <p>Klik tombol hijau <strong>Selesai &amp; Review</strong> di kanan atas editor, periksa kembali pratinjau kop + isi surat, lalu klik <strong>Kirim Ajuan</strong> (notif WA otomatis terkirim ke approver).</p>
+          </li>
+        </ul>
+
+        <div class="tip-box">
+          <strong>Catatan Format Huruf &amp; Nomor Surat:</strong> Seluruh teks isi surat diseragamkan memakai font <strong>Arial</strong> agar cetakan PDF konsisten rapi, dan badge <em>Nomor Surat</em> dikunci otomatis agar tidak terhapus saat mengedit.
+        </div>
+      </div>
+    </section>
+
+    <!-- LANGKAH 5 -->
+    <section id="langkah-5" class="step-card">
+      <div class="step-header">
+        <div class="step-title-group">
+          <div class="step-number">5</div>
+          <div>
+            <h3>Pantau Status &amp; Kelola Surat di &ldquo;Daftar Arsip Surat&rdquo;</h3>
+            <p class="step-sub">Lihat progres ACC pejabat, edit/hapus ajuan sebelum di-approve, cetak PDF, atau ajukan ulang dari surat lama.</p>
+          </div>
+        </div>
+        <span class="step-route">/#letters</span>
+      </div>
+
+      <div class="step-body">
+        <figure class="shot-box">
+          <img
+            src="tutorial/step5.png"
+            alt="Tampilan Daftar Arsip Surat beserta kartu ringkasan, filter status, dan tombol aksi"
+            data-caption="Langkah 5: Halaman Daftar Arsip Surat — Ringkasan Status & Kolom Tombol Aksi"
+          />
+          <figcaption class="shot-caption">
+            <span>Tampilan halaman <strong>Daftar Arsip Surat</strong> untuk memantau status surat yang sudah diajukan.</span>
+            <span class="zoom-hint" role="button" tabindex="0">Klik gambar untuk perbesar</span>
+          </figcaption>
+        </figure>
+
+        <ul class="guide-list">
+          <li class="guide-item">
+            <div class="guide-item-head"><span class="step-dot">1</span>Ringkasan KPI &amp; Notif ACC</div>
+            <p>Bagian atas menampilkan jumlah <em>Total Surat</em>, <em>Disetujui</em>, <em>Menunggu ACC</em>, dan <em>Ditolak</em>. Jika ada giliran ACC Anda, tab <strong>Daftar Arsip Surat</strong> menampilkan badge merah <strong>ACC</strong>.</p>
+          </li>
+          <li class="guide-item">
+            <div class="guide-item-head"><span class="step-dot">2</span>Filter Status, Cabang &amp; Pencarian</div>
+            <p>Gunakan pill status (<em>Semua</em>, <em>Pending</em>, <em>Disetujui</em>, <em>Perlu Revisi</em>, <em>Ditolak</em>, <em>Draf</em>) atau kotak pencarian untuk menemukan surat dengan cepat.</p>
+          </li>
+          <li class="guide-item">
+            <div class="guide-item-head"><span class="step-dot">3</span>Kelola Lewat Kolom Aksi</div>
+            <p>Selama belum ada pejabat yang menyetujui, pemohon masih bisa meng-<strong>Edit</strong> (kuning) atau <strong>Hapus</strong> (merah) ajuan. Surat lama juga dapat disalin dengan tombol biru muda <strong>Gunakan Lagi</strong>.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- MATRIKS NOMINAL -->
+    <section id="matriks-nominal" class="step-card">
+      <div class="step-header">
+        <div class="step-title-group">
+          <div class="step-number">i</div>
+          <div>
+            <h3>Matriks Batas Nominal Persetujuan (Wewenang Otorisasi)</h3>
+            <p class="step-sub">Rujukan otomatis penentuan level pejabat penyetuju ketika surat memuat nominal biaya.</p>
+          </div>
+        </div>
+      </div>
+      <div class="step-body">
+        <table class="std-table">
+          <thead>
+            <tr>
+              <th>Jabatan Penyetuju</th>
+              <th class="num-right">Nominal Minimal (Rp)</th>
+              <th class="num-right">Nominal Maksimal (Rp)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>DIREKTUR</strong></td>
+              <td class="num-right">5.000.000</td>
+              <td class="num-right" style="color:#4338ca;">TIDAK TERBATAS</td>
+            </tr>
+            <tr>
+              <td><strong>WAKIL DIREKTUR</strong></td>
+              <td class="num-right">2.000.000</td>
+              <td class="num-right">5.000.000</td>
+            </tr>
+            <tr>
+              <td><strong>PEMBELIAN</strong></td>
+              <td class="num-right">1.000.000</td>
+              <td class="num-right">2.000.000</td>
+            </tr>
+            <tr>
+              <td><strong>RSM &amp; NSM</strong></td>
+              <td class="num-right">500.000</td>
+              <td class="num-right">1.000.000</td>
+            </tr>
+            <tr>
+              <td><strong>ALL HEAD DEPT.</strong></td>
+              <td class="num-right">300.000</td>
+              <td class="num-right">500.000</td>
+            </tr>
+            <tr>
+              <td><strong>CABANG</strong></td>
+              <td class="num-right">-</td>
+              <td class="num-right" style="color:#059669;">300.000</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- LEGENDA TOMBOL AKSI -->
+    <section id="legenda-aksi" class="step-card">
+      <div class="step-header">
+        <div class="step-title-group">
+          <div class="step-number">?</div>
+          <div>
+            <h3>Arti Tombol Aksi di Daftar Arsip Surat</h3>
+            <p class="step-sub">Fungsi masing-masing ikon berwarna di kolom Aksi pada gambar Langkah 5.</p>
+          </div>
+        </div>
+      </div>
+      <div class="step-body">
+        <div class="legend-grid">
+          <div class="legend-card">
+            <span class="act-icon bg-emerald">&#128065;</span>
+            <div>
+              <strong style="font-size:12.5px;">Lihat Dokumen</strong>
+              <p style="margin:2px 0 0; font-size:11.5px; color:#475569;">Membuka pratinjau surat resmi beserta QR Code verifikasi dan lampiran.</p>
+            </div>
+          </div>
+
+          <div class="legend-card">
+            <span class="act-icon bg-slate">&#128424;</span>
+            <div>
+              <strong style="font-size:12.5px;">Cetak / Simpan PDF</strong>
+              <p style="margin:2px 0 0; font-size:11.5px; color:#475569;">Langsung mencetak surat beserta seluruh lampiran PDF/foto menjadi PDF resmi.</p>
+            </div>
+          </div>
+
+          <div class="legend-card">
+            <span class="act-icon bg-amber">&#9998;</span>
+            <div>
+              <strong style="font-size:12.5px;">Edit Dokumen</strong>
+              <p style="margin:2px 0 0; font-size:11.5px; color:#475569;">Mengubah isi atau form surat (muncul selama surat belum disetujui penuh / milik pemohon).</p>
+            </div>
+          </div>
+
+          <div class="legend-card">
+            <span class="act-icon bg-sky">&#10064;</span>
+            <div>
+              <strong style="font-size:12.5px;">Gunakan Lagi (Ajukan Serupa)</strong>
+              <p style="margin:2px 0 0; font-size:11.5px; color:#475569;">Menyalin template, teks, dan jalur persetujuan surat ini untuk ajuan baru dengan nomor otomatis baru.</p>
+            </div>
+          </div>
+
+          <div class="legend-card">
+            <span class="act-icon bg-indigo">&#8634;</span>
+            <div>
+              <strong style="font-size:12.5px;">Histori &amp; Jejak Audit</strong>
+              <p style="margin:2px 0 0; font-size:11.5px; color:#475569;">Menampilkan kronologi kapan surat dibuat, diedit, serta riwayat ACC/revisi tiap pejabat.</p>
+            </div>
+          </div>
+
+          <div class="legend-card">
+            <span class="act-icon bg-cyan">&#128172;</span>
+            <div>
+              <strong style="font-size:12.5px;">Diskusi / Chat Surat</strong>
+              <p style="margin:2px 0 0; font-size:11.5px; color:#475569;">Ruang tanya jawab antara pemohon, pihak mengetahui, dan pejabat penyetuju.</p>
+            </div>
+          </div>
+
+          <div class="legend-card">
+            <span class="act-icon bg-violet">&#10150;</span>
+            <div>
+              <strong style="font-size:12.5px;">Bagikan Akses Surat</strong>
+              <p style="margin:2px 0 0; font-size:11.5px; color:#475569;">Mengirim akses baca surat kepada user lain sebagai tembusan atau informasi.</p>
+            </div>
+          </div>
+
+          <div class="legend-card">
+            <span class="act-icon bg-rose">&#128465;</span>
+            <div>
+              <strong style="font-size:12.5px;">Hapus Surat / Batalkan</strong>
+              <p style="margin:2px 0 0; font-size:11.5px; color:#475569;">Menghapus draf atau membatalkan ajuan yang belum disetujui pejabat manapun.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="warn-box">
+          <strong>Tips Penggunaan di HP &amp; Notifikasi WhatsApp:</strong> Pastikan aplikasi dibuka lewat <strong>Google Chrome</strong> (atau pasang sebagai aplikasi PWA di HP) agar tampilan otomatis menyesuaikan layar HP dan tautan notifikasi WhatsApp langsung membuka dokumen terkait.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Lightbox Modal untuk Perbesar Screenshot -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Perbesar Gambar">
+    <div class="lightbox-inner">
+      <div class="lightbox-bar">
+        <span id="lightbox-caption"></span>
+        <button type="button" id="lightbox-close" class="lightbox-close">Tutup (Esc)</button>
+      </div>
+      <img id="lightbox-img" src="" alt="" />
+    </div>
+  </div>
+
+  <footer>
+    Panduan Penggunaan <strong>E-Letter MP</strong> &bull; CV Makmur Permata &bull; Gunakan tombol <strong>Cetak / Simpan PDF</strong> di kanan atas untuk mengunduh versi PDF.
+  </footer>
+
+  <script>
+    (function () {
+      // Active section highlight
+      var pills = document.querySelectorAll('.nav-pill');
+      var sections = Array.from(pills)
+        .map(function (p) { return document.querySelector(p.getAttribute('href')); })
+        .filter(Boolean);
+
+      function updateActive() {
+        var scrollPos = window.scrollY + 145;
+        var currentId = sections[0] ? sections[0].id : '';
+        for (var i = 0; i < sections.length; i++) {
+          if (sections[i].offsetTop <= scrollPos) {
+            currentId = sections[i].id;
+          }
+        }
+        pills.forEach(function (p) {
+          p.classList.toggle('active', p.getAttribute('href') === '#' + currentId);
+        });
+      }
+
+      window.addEventListener('scroll', updateActive, { passive: true });
+
+      // Lightbox zoom untuk gambar asli
+      var lightbox = document.getElementById('lightbox');
+      var lbImg = document.getElementById('lightbox-img');
+      var lbCaption = document.getElementById('lightbox-caption');
+      var lbClose = document.getElementById('lightbox-close');
+
+      function openLightbox(imgEl) {
+        if (!imgEl) return;
+        lbImg.src = imgEl.getAttribute('src');
+        lbImg.alt = imgEl.getAttribute('alt') || '';
+        lbCaption.textContent = imgEl.getAttribute('data-caption') || imgEl.getAttribute('alt') || '';
+        lightbox.classList.add('open');
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+        lbImg.src = '';
+      }
+
+      document.querySelectorAll('.shot-box').forEach(function (box) {
+        var img = box.querySelector('img');
+        var hint = box.querySelector('.zoom-hint');
+        if (img) {
+          img.addEventListener('click', function () { openLightbox(img); });
+        }
+        if (hint && img) {
+          hint.addEventListener('click', function () { openLightbox(img); });
+          hint.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openLightbox(img);
+            }
+          });
+        }
+      });
+
+      lbClose.addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', function (e) {
+        if (e.target === lightbox) closeLightbox();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && lightbox.classList.contains('open')) {
+          closeLightbox();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

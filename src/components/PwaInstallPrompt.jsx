@@ -1,17 +1,21 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { Download, Share2, PlusSquare, X, Smartphone, Check, ArrowDown } from 'lucide-react'
 
-export default function PwaInstallPrompt({ forceOpen = false, onCloseModal }) {
+export default function PwaInstallPrompt({ forceOpen = false, isInstalled = false, onCloseModal }) {
   const [deferredPrompt, setDeferredPrompt] = useState(null)
   const [isStandalone, setIsStandalone] = useState(false)
   const [isIOS, setIsIOS] = useState(false)
   const [isDismissed, setIsDismissed] = useState(false)
   const [showIOSModal, setShowIOSModal] = useState(false)
+  const onCloseModalRef = useRef(onCloseModal)
+  onCloseModalRef.current = onCloseModal
 
   useEffect(() => {
     // Check if running as installed standalone app
     const checkStandalone =
-      window.matchMedia('(display-mode: standalone)').matches ||
+      window.matchMedia?.('(display-mode: standalone)').matches ||
+      window.matchMedia?.('(display-mode: window-controls-overlay)').matches ||
+      window.matchMedia?.('(display-mode: minimal-ui)').matches ||
       window.navigator.standalone === true ||
       document.referrer.includes('android-app://')
 
@@ -31,19 +35,32 @@ export default function PwaInstallPrompt({ forceOpen = false, onCloseModal }) {
     // Listen for Android / Chrome beforeinstallprompt event
     const handleBeforeInstallPrompt = (e) => {
       e.preventDefault()
+      if (!checkStandalone) {
+        localStorage.removeItem('suratajuan_pwa_installed')
+      }
       setDeferredPrompt(e)
     }
 
+    const handleAppInstalled = () => {
+      localStorage.setItem('suratajuan_pwa_installed', '1')
+      setIsStandalone(true)
+      setDeferredPrompt(null)
+      setShowIOSModal(false)
+      if (onCloseModalRef.current) onCloseModalRef.current()
+    }
+
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
+    window.addEventListener('appinstalled', handleAppInstalled)
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
+      window.removeEventListener('appinstalled', handleAppInstalled)
     }
   }, [])
 
   // If forceOpen triggered externally (e.g., from Profile or Header button)
   useEffect(() => {
-    if (forceOpen) {
+    if (forceOpen && !isInstalled && !isStandalone) {
       if (isIOS) {
         setShowIOSModal(true)
       } else if (deferredPrompt) {
@@ -53,15 +70,17 @@ export default function PwaInstallPrompt({ forceOpen = false, onCloseModal }) {
         setShowIOSModal(true)
       }
     }
-  }, [forceOpen])
+  }, [forceOpen, isInstalled, isStandalone])
 
   const handleInstallClick = async () => {
     if (deferredPrompt) {
       deferredPrompt.prompt()
       const { outcome } = await deferredPrompt.userChoice
       if (outcome === 'accepted') {
+        localStorage.setItem('suratajuan_pwa_installed', '1')
         setDeferredPrompt(null)
         setIsDismissed(true)
+        if (onCloseModal) onCloseModal()
       }
     } else if (isIOS) {
       setShowIOSModal(true)
@@ -80,8 +99,8 @@ export default function PwaInstallPrompt({ forceOpen = false, onCloseModal }) {
     if (onCloseModal) onCloseModal()
   }
 
-  // Hide floating banner if already standalone or dismissed
-  const showBanner = !isStandalone && !isDismissed && (deferredPrompt || isIOS)
+  // Hide floating banner if already installed, standalone, or dismissed
+  const showBanner = !isInstalled && !isStandalone && !isDismissed && (deferredPrompt || isIOS)
 
   return (
     <>

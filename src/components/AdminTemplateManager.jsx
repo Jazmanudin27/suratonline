@@ -1354,13 +1354,13 @@ export default function AdminTemplateManager({ onSelectTemplateForLetter }) {
                             <tbody className="divide-y divide-amber-100 text-[11px]">
                               <tr className="hover:bg-amber-50/60 transition">
                                 <td className="py-1.5 px-3 font-bold text-slate-900">DIREKTUR</td>
-                                <td className="py-1.5 px-3 text-right font-mono font-medium">50.000.000</td>
+                                <td className="py-1.5 px-3 text-right font-mono font-medium">5.000.000</td>
                                 <td className="py-1.5 px-3 text-right font-mono font-extrabold text-indigo-700">TIDAK TERBATAS</td>
                               </tr>
                               <tr className="hover:bg-amber-50/60 transition">
                                 <td className="py-1.5 px-3 font-bold text-slate-900">WAKIL DIREKTUR</td>
                                 <td className="py-1.5 px-3 text-right font-mono font-medium">2.000.000</td>
-                                <td className="py-1.5 px-3 text-right font-mono font-bold text-slate-900">50.000.000</td>
+                                <td className="py-1.5 px-3 text-right font-mono font-bold text-slate-900">5.000.000</td>
                               </tr>
                               <tr className="hover:bg-amber-50/60 transition">
                                 <td className="py-1.5 px-3 font-bold text-slate-900">PEMBELIAN</td>

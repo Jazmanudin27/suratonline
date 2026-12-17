@@ -80,11 +80,11 @@ export const ensureTiersForNominal = (steps, nominal, branch, users = []) => {
   const hasDirektur = result.some((s) => {
     const role = (s.approverRole || s.title || "").toUpperCase();
     const max = Number(s.maxAmount);
+    const isWadir = role.includes("WAKIL");
     return (
       max > 5000000 ||
-      s.maxAmount === null ||
-      role.includes("DIREKTUR") ||
-      role.includes("DIRECTOR")
+      (!isWadir && s.maxAmount === null) ||
+      (!isWadir && (role.includes("DIREKTUR") || role.includes("DIRECTOR")))
     );
   });
 
@@ -740,9 +740,7 @@ export default function LetterFormBuilder({
       // Default batas maksimal cerdas jika belum diatur di template
       if (!stepMax || isNaN(stepMax) || stepMax <= 0) {
         const role = (step.approverRole || step.title || "").toUpperCase();
-        if (role.includes("DIREKTUR") || role.includes("DIRECTOR")) {
-          stepMax = Infinity;
-        } else if (
+        if (
           role.includes("GENERAL MANAGER") ||
           role.includes("GM") ||
           role.includes("WAKIL DIREKTUR") ||
@@ -750,6 +748,8 @@ export default function LetterFormBuilder({
           role.includes("REGIONAL")
         ) {
           stepMax = 5000000;
+        } else if (role.includes("DIREKTUR") || role.includes("DIRECTOR")) {
+          stepMax = Infinity;
         } else if (
           role.includes("MANAGER") ||
           role.includes("MANAJER") ||
@@ -3006,7 +3006,7 @@ export default function LetterFormBuilder({
                         DIREKTUR
                       </td>
                       <td className="py-2.5 px-3.5 text-right font-mono font-semibold text-slate-700 border-r border-slate-200">
-                        50.000.000
+                        5.000.000
                       </td>
                       <td className="py-2.5 px-3.5 text-right font-mono font-black text-indigo-700">
                         TIDAK TERBATAS
@@ -3020,7 +3020,7 @@ export default function LetterFormBuilder({
                         2.000.000
                       </td>
                       <td className="py-2.5 px-3.5 text-right font-mono font-bold text-slate-900">
-                        50.000.000
+                        5.000.000
                       </td>
                     </tr>
                     <tr className="hover:bg-slate-50 transition">

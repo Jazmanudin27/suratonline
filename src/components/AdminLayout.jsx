@@ -245,8 +245,13 @@ export default function AdminLayout({
       label: "Daftar Arsip Surat",
       icon: FileText,
       isActive: activeMenu === "letters",
-      badge: pendingCount > 0 ? pendingCount : null,
-      badgeClass: "bg-amber-500 text-slate-950 font-black",
+      isApprovalAlert: pendingCount > 0,
+      badge: pendingCount > 0 ? `${pendingCount} ACC` : null,
+      title:
+        pendingCount > 0
+          ? `${pendingCount} surat menunggu persetujuan Anda`
+          : undefined,
+      badgeClass: "bg-rose-500 text-white font-black",
     },
     /*
     {
@@ -937,6 +942,7 @@ export default function AdminLayout({
                   key={item.id}
                   id={`nav-item-${item.id}`}
                   onClick={() => onMenuChange(item.id)}
+                  title={item.title}
                   className={`group relative flex items-center gap-2 px-3.5 py-1.5 rounded-xl font-bold text-xs transition-all duration-200 shrink-0 cursor-pointer border ${
                     item.isActive
                       ? "bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white border-blue-400/80 shadow-md shadow-blue-500/30 ring-2 ring-blue-500/30"
@@ -953,19 +959,28 @@ export default function AdminLayout({
                   <span className="whitespace-nowrap tracking-wide">
                     {item.label}
                   </span>
-                  {item.badge && (
-                    <span
-                      className={`text-[9px] px-2 py-0.5 rounded-full font-black tracking-wider transition-all ${
-                        item.isActive
-                          ? "bg-white/20 text-white border border-white/30"
-                          : item.badge === "BARU"
-                            ? "bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-2xs font-bold"
-                            : "bg-amber-100 text-amber-900 border border-amber-300 shadow-2xs font-black"
-                      }`}
-                    >
-                      {item.badge}
-                    </span>
-                  )}
+                  {item.badge &&
+                    (item.isApprovalAlert ? (
+                      <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-black tracking-wide bg-rose-500 text-white border border-rose-300/70 shadow-sm shadow-rose-500/40">
+                        <span className="relative flex h-2 w-2">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
+                          <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
+                        </span>
+                        <span>{item.badge}</span>
+                      </span>
+                    ) : (
+                      <span
+                        className={`text-[9px] px-2 py-0.5 rounded-full font-black tracking-wider transition-all ${
+                          item.isActive
+                            ? "bg-white/20 text-white border border-white/30"
+                            : item.badge === "BARU"
+                              ? "bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-2xs font-bold"
+                              : "bg-amber-100 text-amber-900 border border-amber-300 shadow-2xs font-black"
+                        }`}
+                      >
+                        {item.badge}
+                      </span>
+                    ))}
                 </button>
               );
             })}
@@ -1001,6 +1016,7 @@ export default function AdminLayout({
                     onMenuChange(item.id);
                     setMobileMenuOpen(false);
                   }}
+                  title={item.title}
                   className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-bold text-xs transition duration-200 border ${
                     item.isActive
                       ? "bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white border-blue-400/80 shadow-md shadow-blue-500/25 ring-1 ring-blue-400/30"
@@ -1013,19 +1029,28 @@ export default function AdminLayout({
                     />
                     <span>{item.label}</span>
                   </div>
-                  {item.badge && (
-                    <span
-                      className={`text-[9px] px-2 py-0.5 rounded-full font-bold ${
-                        item.isActive
-                          ? "bg-white/20 text-white border border-white/30"
-                          : item.badge === "BARU"
-                            ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                            : "bg-amber-100 text-amber-900 border border-amber-300"
-                      }`}
-                    >
-                      {item.badge}
-                    </span>
-                  )}
+                  {item.badge &&
+                    (item.isApprovalAlert ? (
+                      <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-black tracking-wide bg-rose-500 text-white border border-rose-300/70 shadow-sm shadow-rose-500/40">
+                        <span className="relative flex h-2 w-2">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
+                          <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
+                        </span>
+                        <span>{item.badge}</span>
+                      </span>
+                    ) : (
+                      <span
+                        className={`text-[9px] px-2 py-0.5 rounded-full font-bold ${
+                          item.isActive
+                            ? "bg-white/20 text-white border border-white/30"
+                            : item.badge === "BARU"
+                              ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                              : "bg-amber-100 text-amber-900 border border-amber-300"
+                        }`}
+                      >
+                        {item.badge}
+                      </span>
+                    ))}
                 </button>
               );
             })}

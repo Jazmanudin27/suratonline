@@ -141,6 +141,22 @@ export const canUserApproveLetter = (letter, user) => {
     return false
   }
 
+  // JIKA TAHAP ROLE PUSAT / NON-CABANG (Direktur, GM, RSM, dll):
+  if (currentStepInfo.approverName && user.name && currentStepInfo.approverName.trim().toLowerCase() === user.name.trim().toLowerCase()) {
+    return true
+  }
+  if (currentStepInfo.kodeJabatan && user.kodeJabatan && currentStepInfo.kodeJabatan === user.kodeJabatan) {
+    return true
+  }
+
+  const roleUpper = (currentStepInfo.approverRole || currentStepInfo.title || '').toUpperCase()
+  const userPosUpper = (user.position || user.roleLabel || '').toUpperCase()
+  const isStepDir = (roleUpper.includes('DIREKTUR') || roleUpper.includes('DIRECTOR')) && !roleUpper.includes('WAKIL')
+  const isUserDir = user.kodeJabatan === 'J01' || ((userPosUpper.includes('DIREKTUR') || userPosUpper.includes('DIRECTOR')) && !userPosUpper.includes('WAKIL'))
+  if (isStepDir && isUserDir) {
+    return true
+  }
+
   return false
 }
 

@@ -22,11 +22,9 @@ import {
   Mail,
   CheckCheck,
   Check,
-  Download,
   Copy,
 } from 'lucide-react'
 import ShareLetterModal from './ShareLetterModal'
-import { exportLettersToExcel } from '../utils/excelExport'
 import {
   formatDateId,
   formatDateTimeId,
@@ -486,40 +484,6 @@ export default function LetterList({
           <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-white shrink-0">
             <ShieldCheck className="w-5 h-5" />
           </div>
-        </div>
-      </div>
-
-      {/* 2. PAGE TITLE BAR */}
-      <div className="bg-white border border-slate-200/90 rounded-xl p-3.5 shadow-xs flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 border border-blue-200/80 flex items-center justify-center shadow-2xs shrink-0">
-            {isInboxView ? <Inbox className="w-5 h-5" /> : <FileText className="w-5 h-5" />}
-          </div>
-          <div>
-            <h2 className="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight leading-tight">
-              {isInboxView ? 'Kotak Masuk Surat (Dibagikan ke Saya)' : 'Daftar Arsip & Pengajuan Surat'}
-            </h2>
-            <p className="text-[11px] text-slate-500 mt-0.5">
-              {isInboxView
-                ? 'Daftar surat dinas dan dokumen pengajuan yang dibagikan oleh rekan kerja kepada Anda.'
-                : 'Pantau status, otorisasi persetujuan surat, atau unduh dokumen resmi.'}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => exportLettersToExcel(filteredLetters, { status: statusFilter, branch: branchFilter, category: categoryFilter })}
-            className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-bold text-xs rounded-lg transition flex items-center gap-1.5 shadow-xs"
-            title="Ekspor seluruh data surat terfilter ke file Excel (.xlsx)"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>Ekspor Excel (.xlsx)</span>
-          </button>
-          <span className="text-xs font-semibold px-2.5 py-1 bg-slate-100 text-slate-700 border border-slate-200 rounded-lg">
-            Total: {filteredLetters.length} Dokumen
-          </span>
         </div>
       </div>
 

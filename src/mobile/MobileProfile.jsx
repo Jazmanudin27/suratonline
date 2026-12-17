@@ -11,6 +11,7 @@ import {
   Briefcase,
   Hash,
   Download,
+  BookOpen,
 } from 'lucide-react'
 import { getUsers, setCurrentUser as storageSetCurrentUser } from '../services/storage'
 import { notify } from '../utils/alert'
@@ -264,6 +265,16 @@ export default function MobileProfile({
 
       {/* Action Buttons */}
       <div className="space-y-2 pt-1">
+        <a
+          href="/tutorial.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="w-full py-2.5 bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 rounded-xl text-xs font-bold shadow-xs flex items-center justify-center gap-1.5 transition active:scale-98"
+        >
+          <BookOpen size={14} />
+          <span>Panduan Penggunaan</span>
+        </a>
+
         {onOpenInstall && (
           <button
             onClick={onOpenInstall}

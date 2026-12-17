@@ -328,6 +328,18 @@ export default function AdminLayout({
 
             {/* Right: Notifikasi & Profil */}
             <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+              {/* Tombol Panduan / Tutorial Penggunaan */}
+              <a
+                href="/tutorial.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/30 transition text-xs font-semibold shadow-xs"
+                title="Buka Panduan Penggunaan E-Letter MP"
+              >
+                <HelpCircle className="w-3.5 h-3.5 text-sky-400" />
+                <span className="hidden sm:inline">Panduan</span>
+              </a>
+
               {/* Tombol Install Aplikasi PWA */}
               {onOpenInstall && (
                 <button

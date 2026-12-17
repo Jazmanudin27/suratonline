@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -526,14 +527,37 @@
       flex-shrink: 0;
     }
 
-    .bg-emerald { background: #059669; }
-    .bg-slate { background: #334155; }
-    .bg-amber { background: #f59e0b; }
-    .bg-sky { background: #0284c7; }
-    .bg-indigo { background: #4f46e5; }
-    .bg-cyan { background: #0891b2; }
-    .bg-violet { background: #7c3aed; }
-    .bg-rose { background: #e11d48; }
+    .bg-emerald {
+      background: #059669;
+    }
+
+    .bg-slate {
+      background: #334155;
+    }
+
+    .bg-amber {
+      background: #f59e0b;
+    }
+
+    .bg-sky {
+      background: #0284c7;
+    }
+
+    .bg-indigo {
+      background: #4f46e5;
+    }
+
+    .bg-cyan {
+      background: #0891b2;
+    }
+
+    .bg-violet {
+      background: #7c3aed;
+    }
+
+    .bg-rose {
+      background: #e11d48;
+    }
 
     /* Lightbox Modal */
     .lightbox {
@@ -595,6 +619,110 @@
       background: rgba(255, 255, 255, 0.24);
     }
 
+    /* Header Khusus Cetak (Tersembunyi di Layar) */
+    .print-doc-header {
+      display: none;
+    }
+
+    /* Seksi Notifikasi WhatsApp */
+    .wa-badge {
+      background: linear-gradient(135deg, #16a34a, #059669) !important;
+      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.28);
+    }
+
+    .wa-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .wa-preview {
+      background: #ece5dd;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .wa-preview-head {
+      font-size: 11px;
+      font-weight: 800;
+      color: #075e54;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .wa-bubble {
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-left: 4px solid #16a34a;
+      border-radius: 0 10px 10px 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #111827;
+      line-height: 1.48;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+
+    .wa-bubble hr {
+      border: none;
+      border-top: 1px dashed #cbd5e1;
+      margin: 6px 0;
+    }
+
+    .wa-link {
+      color: #0284c7;
+      font-weight: 700;
+      text-decoration: underline;
+      word-break: break-all;
+    }
+
+    .wa-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .wa-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+
+    .wa-item-title {
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 2px;
+    }
+
+    .wa-pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .wa-pill-amber { background: #fef3c7; color: #92400e; }
+    .wa-pill-blue { background: #dbeafe; color: #1e40af; }
+    .wa-pill-green { background: #dcfce7; color: #065f46; }
+    .wa-pill-rose { background: #ffe4e6; color: #9f1239; }
+
+    .wa-item p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
     footer {
       text-align: center;
       color: var(--subtle);
@@ -606,43 +734,319 @@
       .hero {
         grid-template-columns: 1fr;
       }
+
       .step-header,
       .step-body {
         padding: 14px 16px;
       }
     }
 
+    @page {
+      size: A4 portrait;
+      margin: 10mm 12mm;
+    }
+
     @media print {
-      body {
-        background: #fff;
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
-      .topbar-actions,
+
+      html,
+      body {
+        background: #ffffff !important;
+        font-size: 9pt;
+        line-height: 1.4;
+      }
+
+      .topbar,
       .quick-nav,
+      .hero,
+      .step-route,
+      .shot-caption,
       .zoom-hint,
       .lightbox {
         display: none !important;
       }
-      .topbar {
-        position: static;
-        box-shadow: none;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+
+      .print-doc-header {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-bottom: 7px;
+        margin-bottom: 8px;
+        border-bottom: 2px solid #0f172a;
       }
+
+      .print-doc-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .print-doc-logo {
+        width: 34px;
+        height: 34px;
+        border-radius: 6px;
+        border: 1px solid #cbd5e1;
+        padding: 2px;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+
+      .print-doc-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+
+      .print-doc-title {
+        margin: 0;
+        font-size: 13pt;
+        font-weight: 800;
+        color: #0f172a;
+        letter-spacing: -0.01em;
+      }
+
+      .print-doc-sub {
+        margin: 1px 0 0;
+        font-size: 8.5pt;
+        color: #475569;
+      }
+
+      .print-doc-meta {
+        text-align: right;
+        font-size: 8pt;
+        font-weight: 700;
+        color: #334155;
+        background: #f1f5f9;
+        border: 1px solid #cbd5e1;
+        padding: 4px 8px;
+        border-radius: 6px;
+        white-space: nowrap;
+      }
+
       .container {
-        padding: 12px 0;
-        gap: 16px;
+        max-width: 100%;
+        padding: 0;
+        margin: 0;
+        gap: 8px;
       }
-      .step-card,
-      .hero {
+
+      .step-card {
         box-shadow: none;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
         break-inside: avoid;
         page-break-inside: avoid;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+        margin: 0;
+      }
+
+      #langkah-3,
+      #langkah-5,
+      #legenda-aksi {
+        break-before: page;
+        page-break-before: always;
+      }
+
+      .step-header {
+        padding: 7px 12px;
+        background: #f8fafc !important;
+      }
+
+      .step-number {
+        width: 24px;
+        height: 24px;
+        font-size: 10.5pt;
+        border-radius: 6px;
+        box-shadow: none;
+      }
+
+      .step-header h3 {
+        font-size: 10.5pt;
+      }
+
+      .step-header .step-sub {
+        font-size: 8pt;
+        margin-top: 1px;
+      }
+
+      .step-body {
+        padding: 8px 12px;
+        gap: 8px;
+      }
+
+      .shot-box {
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        box-shadow: none;
+      }
+
+      .shot-box img {
+        max-height: 67mm;
+        width: auto;
+        max-width: 100%;
+      }
+
+      #langkah-4 .shot-box img {
+        max-height: 75mm;
+      }
+
+      #langkah-5 .shot-box img {
+        max-height: 66mm;
+      }
+
+      .guide-list {
+        gap: 6px;
+      }
+
+      #langkah-1 .guide-list,
+      #langkah-3 .guide-list,
+      #langkah-5 .guide-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      #langkah-2 .guide-list,
+      #langkah-4 .guide-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .guide-item {
+        padding: 6px 8px;
+        border-radius: 6px;
+        background: #f8fafc !important;
+      }
+
+      .guide-item-head {
+        font-size: 8.5pt;
+        gap: 5px;
+        margin-bottom: 2px;
+      }
+
+      .step-dot {
+        width: 15px;
+        height: 15px;
+        font-size: 7.5pt;
+      }
+
+      .guide-item p {
+        font-size: 8pt;
+        line-height: 1.35;
+      }
+
+      .tip-box,
+      .warn-box {
+        padding: 6px 10px;
+        font-size: 8pt;
+        border-radius: 6px;
+      }
+
+      .legend-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .legend-card {
+        padding: 5px 8px;
+        gap: 8px;
+        border-radius: 6px;
+      }
+
+      .act-icon {
+        width: 22px;
+        height: 22px;
+        font-size: 10px;
+        border-radius: 5px;
+      }
+
+      .legend-card strong {
+        font-size: 8.5pt !important;
+      }
+
+      .legend-card p {
+        font-size: 7.5pt !important;
+        line-height: 1.3;
+      }
+
+      .std-table {
+        font-size: 8.5pt;
+        border-radius: 6px;
+      }
+
+      .std-table th {
+        padding: 5px 10px;
+        font-size: 8pt;
+      }
+
+      .std-table td {
+        padding: 4px 10px;
+      }
+
+      footer {
+        padding: 6px 0 0;
+        font-size: 8pt;
+        color: #64748b;
+      }
+
+      .wa-grid {
+        grid-template-columns: 1fr 1.05fr;
+        gap: 8px;
+      }
+
+      .wa-preview {
+        padding: 7px 8px;
+        border-radius: 6px;
+      }
+
+      .wa-preview-head {
+        font-size: 7.5pt;
+        margin-bottom: 4px;
+      }
+
+      .wa-bubble {
+        padding: 6px 8px;
+        font-size: 7.5pt;
+        line-height: 1.35;
+      }
+
+      .wa-list {
+        gap: 5px;
+      }
+
+      .wa-item {
+        padding: 5px 7px;
+        border-radius: 6px;
+      }
+
+      .wa-item-title {
+        font-size: 8pt;
+        margin-bottom: 1px;
+      }
+
+      .wa-pill {
+        font-size: 7pt;
+        padding: 1px 5px;
+      }
+
+      .wa-item p {
+        font-size: 7.5pt;
+        line-height: 1.3;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .wa-grid {
+        grid-template-columns: 1fr;
       }
     }
   </style>
 </head>
+
 <body>
 
   <!-- Header -->
@@ -650,11 +1054,8 @@
     <div class="topbar-inner">
       <div class="brand">
         <div class="brand-logo-wrap">
-          <img
-            src="Logo.jpeg"
-            alt="Logo CV Makmur Permata"
-            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
-          />
+          <img src="Logo.jpeg" alt="Logo CV Makmur Permata"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
           <span class="brand-fallback">MP</span>
         </div>
         <div>
@@ -664,7 +1065,6 @@
       </div>
 
       <div class="topbar-actions">
-        <a href="/" class="btn-open-app">Buka Aplikasi E-Letter</a>
         <button type="button" class="btn-print" onclick="window.print()">
           <span>Cetak / Simpan PDF</span>
         </button>
@@ -678,13 +1078,28 @@
         <a class="nav-pill" href="#langkah-3">3. Pratinjau &amp; Lampiran</a>
         <a class="nav-pill" href="#langkah-4">4. Edit di Word &amp; Kirim</a>
         <a class="nav-pill" href="#langkah-5">5. Pantau Arsip &amp; Notif</a>
-        <a class="nav-pill" href="#matriks-nominal">Matriks Limit Nominal</a>
+        <a class="nav-pill" href="#notifikasi-wa">Notifikasi WA</a>
         <a class="nav-pill" href="#legenda-aksi">Arti Tombol Aksi</a>
+        <a class="nav-pill" href="#matriks-nominal">Matriks Limit Nominal</a>
       </div>
     </nav>
   </header>
 
   <main class="container">
+
+    <!-- Header Dokumen Khusus Cetak A4 -->
+    <div class="print-doc-header">
+      <div class="print-doc-brand">
+        <div class="print-doc-logo">
+          <img src="Logo.jpeg" alt="Logo CV Makmur Permata" onerror="this.style.display='none';" />
+        </div>
+        <div>
+          <h2 class="print-doc-title">PANDUAN PENGGUNAAN E-LETTER MP</h2>
+          <p class="print-doc-sub">CV MAKMUR PERMATA &bull; Pengajuan Surat, Editor Word &amp; Daftar Arsip</p>
+        </div>
+      </div>
+      <div class="print-doc-meta">Standar Operasional &bull; A4</div>
+    </div>
 
     <!-- Ringkasan Alur -->
     <section class="hero">
@@ -692,7 +1107,8 @@
         <span class="hero-badge">Panduan Resmi Pengguna</span>
         <h2>Cara Membuat &amp; Mengirim Surat Ajuan di E-Letter MP</h2>
         <p>
-          Ikuti 5 langkah bergambar di bawah ini untuk membuat surat ajuan baru dari katalog template, mengatur pejabat penyetuju, mengedit isi surat ala Microsoft Word, hingga memantau status persetujuan secara real-time.
+          Ikuti 5 langkah bergambar di bawah ini untuk membuat surat ajuan baru dari katalog template, mengatur pejabat
+          penyetuju, mengedit isi surat ala Microsoft Word, hingga memantau status persetujuan secara real-time.
         </p>
       </div>
       <div class="flow-pills">
@@ -701,6 +1117,7 @@
         <div class="flow-pill"><span class="flow-num">3</span><span>Review &amp; Lampiran</span></div>
         <div class="flow-pill"><span class="flow-num">4</span><span>Edit Word &amp; Kirim</span></div>
         <div class="flow-pill"><span class="flow-num">5</span><span>Pantau di Daftar Arsip</span></div>
+        <div class="flow-pill"><span class="flow-num">6</span><span>Notifikasi WhatsApp</span></div>
       </div>
     </section>
 
@@ -719,11 +1136,8 @@
 
       <div class="step-body">
         <figure class="shot-box">
-          <img
-            src="tutorial/step1.png"
-            alt="Tampilan Katalog Template Surat Pengajuan di menu Buat Surat Ajuan"
-            data-caption="Langkah 1: Halaman Katalog Template Surat Pengajuan"
-          />
+          <img src="tutorial/step1.png" alt="Tampilan Katalog Template Surat Pengajuan di menu Buat Surat Ajuan"
+            data-caption="Langkah 1: Halaman Katalog Template Surat Pengajuan" />
           <figcaption class="shot-caption">
             <span>Tampilan halaman <strong>Buat Surat Ajuan</strong> &mdash; Katalog Template Surat Pengajuan.</span>
             <span class="zoom-hint" role="button" tabindex="0">Klik gambar untuk perbesar</span>
@@ -733,15 +1147,18 @@
         <ul class="guide-list">
           <li class="guide-item">
             <div class="guide-item-head"><span class="step-dot">1</span>Cari atau Filter Kategori</div>
-            <p>Ketik nama pengajuan di kotak pencarian kiri atas, atau pilih dropdown <strong>Kategori</strong> (IT, Keuangan, Marketing, HRD, dll) di kanan.</p>
+            <p>Ketik nama pengajuan di kotak pencarian kiri atas, atau pilih dropdown <strong>Kategori</strong> (IT,
+              Keuangan, Marketing, HRD, dll) di kanan.</p>
           </li>
           <li class="guide-item">
             <div class="guide-item-head"><span class="step-dot">2</span>Pratinjau &amp; Pilih Template</div>
-            <p>Klik ikon mata hijau untuk mengintip contoh format surat, lalu klik tombol biru <strong>Gunakan &rarr;</strong> pada baris pengajuan yang diinginkan.</p>
+            <p>Klik ikon mata hijau untuk mengintip contoh format surat, lalu klik tombol biru <strong>Gunakan
+                &rarr;</strong> pada baris pengajuan yang diinginkan.</p>
           </li>
           <li class="guide-item">
             <div class="guide-item-head"><span class="step-dot">3</span>Gunakan &ldquo;Buat Surat Bebas&rdquo;</div>
-            <p>Jika jenis pengajuan bersifat khusus dan belum tersedia di tabel katalog, klik tombol biru <strong>Buat Surat Bebas</strong> di kanan atas.</p>
+            <p>Jika jenis pengajuan bersifat khusus dan belum tersedia di tabel katalog, klik tombol biru <strong>Buat
+                Surat Bebas</strong> di kanan atas.</p>
           </li>
         </ul>
       </div>
@@ -754,7 +1171,8 @@
           <div class="step-number">2</div>
           <div>
             <h3>Lengkapi &ldquo;Form Isian&rdquo; &amp; Jalur Persetujuan</h3>
-            <p class="step-sub">Periksa nomor surat otomatis, isi nominal jika ada pengeluaran biaya, dan cek pejabat penyetuju.</p>
+            <p class="step-sub">Periksa nomor surat otomatis, isi nominal jika ada pengeluaran biaya, dan cek pejabat
+              penyetuju.</p>
           </div>
         </div>
         <span class="step-route">/#builder (1 Form Isian)</span>
@@ -762,13 +1180,11 @@
 
       <div class="step-body">
         <figure class="shot-box">
-          <img
-            src="tutorial/step2.png"
-            alt="Tampilan Penyusunan Surat Ajuan pada Tab 1 Form Isian"
-            data-caption="Langkah 2: Halaman Penyusunan Surat Ajuan — Form Isian & Jalur Persetujuan"
-          />
+          <img src="tutorial/step2.png" alt="Tampilan Penyusunan Surat Ajuan pada Tab 1 Form Isian"
+            data-caption="Langkah 2: Halaman Penyusunan Surat Ajuan — Form Isian & Jalur Persetujuan" />
           <figcaption class="shot-caption">
-            <span>Tampilan tab <strong>1 Form Isian</strong> untuk pengisian data surat, nominal, pihak mengetahui, dan approver.</span>
+            <span>Tampilan tab <strong>1 Form Isian</strong> untuk pengisian data surat, nominal, pihak mengetahui, dan
+              approver.</span>
             <span class="zoom-hint" role="button" tabindex="0">Klik gambar untuk perbesar</span>
           </figcaption>
         </figure>
@@ -776,19 +1192,23 @@
         <ul class="guide-list">
           <li class="guide-item">
             <div class="guide-item-head"><span class="step-dot">1</span>No. Surat, Perihal &amp; Nominal</div>
-            <p><strong>No. Surat</strong> terisi otomatis sesuai cabang &amp; bulan. Bila pengajuan berisi nominal biaya, isi kotak kuning <strong>Nominal Pengajuan</strong> agar jalur approver menyesuaikan.</p>
+            <p><strong>No. Surat</strong> terisi otomatis sesuai cabang &amp; bulan. Bila pengajuan berisi nominal
+              biaya, isi kotak kuning <strong>Nominal Pengajuan</strong> agar jalur approver menyesuaikan.</p>
           </li>
           <li class="guide-item">
             <div class="guide-item-head"><span class="step-dot">2</span>Tanda Tangan &ldquo;Mengetahui&rdquo;</div>
-            <p>Aktifkan toggle bila perlu paraf <strong>Mengetahui</strong> dari manager cabang (otomatis wajib untuk Operation Manager, opsional untuk SMM).</p>
+            <p>Aktifkan toggle bila perlu paraf <strong>Mengetahui</strong> dari manager cabang (otomatis wajib untuk
+              Operation Manager, opsional untuk SMM).</p>
           </li>
           <li class="guide-item">
             <div class="guide-item-head"><span class="step-dot">3</span>Jalur Persetujuan &amp; Tembusan</div>
-            <p>Periksa daftar pejabat penyetuju. Anda dapat menambah pembaca tembusan lewat tombol <strong>+ Tambah / Pilih Pembaca</strong>.</p>
+            <p>Periksa daftar pejabat penyetuju. Anda dapat menambah pembaca tembusan lewat tombol <strong>+ Tambah /
+                Pilih Pembaca</strong>.</p>
           </li>
           <li class="guide-item">
             <div class="guide-item-head"><span class="step-dot">4</span>Lanjut ke Review Surat</div>
-            <p>Setelah semua kolom wajib terisi, klik tombol hijau <strong>Lanjut ke Review Surat &rarr;</strong> di kanan bawah.</p>
+            <p>Setelah semua kolom wajib terisi, klik tombol hijau <strong>Lanjut ke Review Surat &rarr;</strong> di
+              kanan bawah.</p>
           </li>
         </ul>
       </div>
@@ -801,7 +1221,8 @@
           <div class="step-number">3</div>
           <div>
             <h3>Pratinjau Dokumen Resmi &amp; Kelola Lampiran</h3>
-            <p class="step-sub">Periksa kop surat, nomor, perihal, serta unggah lampiran foto/PDF sebelum diedit atau dikirim.</p>
+            <p class="step-sub">Periksa kop surat, nomor, perihal, serta unggah lampiran foto/PDF sebelum diedit atau
+              dikirim.</p>
           </div>
         </div>
         <span class="step-route">/#builder (2 Pratinjau &amp; Review)</span>
@@ -809,11 +1230,8 @@
 
       <div class="step-body">
         <figure class="shot-box">
-          <img
-            src="tutorial/step3.png"
-            alt="Tampilan Pratinjau Dokumen Resmi sebelum dikirim"
-            data-caption="Langkah 3: Halaman 2 Pratinjau & Review Surat beserta tombol Edit Isi Surat (Word) & Lampiran"
-          />
+          <img src="tutorial/step3.png" alt="Tampilan Pratinjau Dokumen Resmi sebelum dikirim"
+            data-caption="Langkah 3: Halaman 2 Pratinjau & Review Surat beserta tombol Edit Isi Surat (Word) & Lampiran" />
           <figcaption class="shot-caption">
             <span>Tampilan tab <strong>2 Pratinjau &amp; Review Surat</strong> sebelum pengajuan dikirim.</span>
             <span class="zoom-hint" role="button" tabindex="0">Klik gambar untuk perbesar</span>
@@ -823,15 +1241,18 @@
         <ul class="guide-list">
           <li class="guide-item">
             <div class="guide-item-head"><span class="step-dot">1</span>Klik &ldquo;Edit Isi Surat (Word)&rdquo;</div>
-            <p>Tekan tombol biru <strong>Edit Isi Surat (Word)</strong> untuk mengisi isi surat, tujuan <em>Kepada</em>, atau menempel tabel data.</p>
+            <p>Tekan tombol biru <strong>Edit Isi Surat (Word)</strong> untuk mengisi isi surat, tujuan <em>Kepada</em>,
+              atau menempel tabel data.</p>
           </li>
           <li class="guide-item">
             <div class="guide-item-head"><span class="step-dot">2</span>Kelola Lampiran &amp; Foto</div>
-            <p>Klik <strong>Kelola Lampiran &amp; Foto</strong> jika perlu menyertakan file PDF, Excel, atau foto nota/bukti pendukung.</p>
+            <p>Klik <strong>Kelola Lampiran &amp; Foto</strong> jika perlu menyertakan file PDF, Excel, atau foto
+              nota/bukti pendukung.</p>
           </li>
           <li class="guide-item">
             <div class="guide-item-head"><span class="step-dot">3</span>Simpan Draft atau Kirim Ajuan</div>
-            <p>Klik <strong>Simpan Draft</strong> bila surat belum selesai, atau klik tombol hijau <strong>Kirim Ajuan</strong> di kanan atas jika sudah siap dikirim.</p>
+            <p>Klik <strong>Simpan Draft</strong> bila surat belum selesai, atau klik tombol hijau <strong>Kirim
+                Ajuan</strong> di kanan atas jika sudah siap dikirim.</p>
           </li>
         </ul>
       </div>
@@ -844,7 +1265,8 @@
           <div class="step-number">4</div>
           <div>
             <h3>Edit Isi Surat di Editor Ala Microsoft Word &amp; Kirim</h3>
-            <p class="step-sub">Tulis isi pengajuan secara rapi di editor layar penuh, lalu klik Selesai &amp; Review dan Kirim Ajuan.</p>
+            <p class="step-sub">Tulis isi pengajuan secara rapi di editor layar penuh, lalu klik Selesai &amp; Review
+              dan Kirim Ajuan.</p>
           </div>
         </div>
         <span class="step-route">Editor Word Layar Penuh</span>
@@ -852,11 +1274,8 @@
 
       <div class="step-body">
         <figure class="shot-box">
-          <img
-            src="tutorial/step4.png"
-            alt="Tampilan Editor Isi Surat ala Microsoft Word"
-            data-caption="Langkah 4: Editor Word Layar Penuh dengan toolbar Paste, Excel, Kolom Rapi, Tabel, dan Selesai & Review"
-          />
+          <img src="tutorial/step4.png" alt="Tampilan Editor Isi Surat ala Microsoft Word"
+            data-caption="Langkah 4: Editor Word Layar Penuh dengan toolbar Paste, Excel, Kolom Rapi, Tabel, dan Selesai & Review" />
           <figcaption class="shot-caption">
             <span>Tampilan <strong>Editor Word Layar Penuh</strong> untuk mengedit isi surat pengajuan.</span>
             <span class="zoom-hint" role="button" tabindex="0">Klik gambar untuk perbesar</span>
@@ -866,24 +1285,31 @@
         <ul class="guide-list">
           <li class="guide-item">
             <div class="guide-item-head"><span class="step-dot">1</span>Tempel Tabel dari Excel</div>
-            <p>Salin sel dari Microsoft Excel lalu klik tombol <strong>Excel</strong> (atau tekan Ctrl+V) di toolbar agar tabel masuk rapi ke badan surat.</p>
+            <p>Salin sel dari Microsoft Excel lalu klik tombol <strong>Excel</strong> (atau tekan Ctrl+V) di toolbar
+              agar tabel masuk rapi ke badan surat.</p>
           </li>
           <li class="guide-item">
-            <div class="guide-item-head"><span class="step-dot">2</span>Biodata Sejajar Pakai &ldquo;Kolom Rapi (Tab)&rdquo;</div>
-            <p>Klik <strong>Kolom Rapi (Tab)</strong> untuk membuat daftar bertitik dua sejajar otomatis tanpa mengetik spasi manual.</p>
+            <div class="guide-item-head"><span class="step-dot">2</span>Biodata Sejajar Pakai &ldquo;Kolom Rapi
+              (Tab)&rdquo;</div>
+            <p>Klik <strong>Kolom Rapi (Tab)</strong> untuk membuat daftar bertitik dua sejajar otomatis tanpa mengetik
+              spasi manual.</p>
           </li>
           <li class="guide-item">
             <div class="guide-item-head"><span class="step-dot">3</span>Sisipkan Tabel atau Gambar</div>
-            <p>Gunakan tombol <strong>+ Tabel (3x3)</strong> atau <strong>Gambar</strong> bila ingin menambahkan tabel rincian atau foto langsung di dalam surat.</p>
+            <p>Gunakan tombol <strong>+ Tabel (3x3)</strong> atau <strong>Gambar</strong> bila ingin menambahkan tabel
+              rincian atau foto langsung di dalam surat.</p>
           </li>
           <li class="guide-item">
             <div class="guide-item-head"><span class="step-dot">4</span>Selesai &amp; Kirim Ajuan</div>
-            <p>Klik tombol hijau <strong>Selesai &amp; Review</strong> di kanan atas editor, periksa kembali pratinjau kop + isi surat, lalu klik <strong>Kirim Ajuan</strong> (notif WA otomatis terkirim ke approver).</p>
+            <p>Klik tombol hijau <strong>Selesai &amp; Review</strong> di kanan atas editor, periksa kembali pratinjau
+              kop + isi surat, lalu klik <strong>Kirim Ajuan</strong> (notif WA otomatis terkirim ke approver).</p>
           </li>
         </ul>
 
         <div class="tip-box">
-          <strong>Catatan Format Huruf &amp; Nomor Surat:</strong> Seluruh teks isi surat diseragamkan memakai font <strong>Arial</strong> agar cetakan PDF konsisten rapi, dan badge <em>Nomor Surat</em> dikunci otomatis agar tidak terhapus saat mengedit.
+          <strong>Catatan Format Huruf &amp; Nomor Surat:</strong> Seluruh teks isi surat diseragamkan memakai font
+          <strong>Arial</strong> agar cetakan PDF konsisten rapi, dan badge <em>Nomor Surat</em> dikunci otomatis agar
+          tidak terhapus saat mengedit.
         </div>
       </div>
     </section>
@@ -895,7 +1321,8 @@
           <div class="step-number">5</div>
           <div>
             <h3>Pantau Status &amp; Kelola Surat di &ldquo;Daftar Arsip Surat&rdquo;</h3>
-            <p class="step-sub">Lihat progres ACC pejabat, edit/hapus ajuan sebelum di-approve, cetak PDF, atau ajukan ulang dari surat lama.</p>
+            <p class="step-sub">Lihat progres ACC pejabat, edit/hapus ajuan sebelum di-approve, cetak PDF, atau ajukan
+              ulang dari surat lama.</p>
           </div>
         </div>
         <span class="step-route">/#letters</span>
@@ -903,13 +1330,12 @@
 
       <div class="step-body">
         <figure class="shot-box">
-          <img
-            src="tutorial/step5.png"
+          <img src="tutorial/step5.png"
             alt="Tampilan Daftar Arsip Surat beserta kartu ringkasan, filter status, dan tombol aksi"
-            data-caption="Langkah 5: Halaman Daftar Arsip Surat — Ringkasan Status & Kolom Tombol Aksi"
-          />
+            data-caption="Langkah 5: Halaman Daftar Arsip Surat — Ringkasan Status & Kolom Tombol Aksi" />
           <figcaption class="shot-caption">
-            <span>Tampilan halaman <strong>Daftar Arsip Surat</strong> untuk memantau status surat yang sudah diajukan.</span>
+            <span>Tampilan halaman <strong>Daftar Arsip Surat</strong> untuk memantau status surat yang sudah
+              diajukan.</span>
             <span class="zoom-hint" role="button" tabindex="0">Klik gambar untuk perbesar</span>
           </figcaption>
         </figure>
@@ -917,17 +1343,197 @@
         <ul class="guide-list">
           <li class="guide-item">
             <div class="guide-item-head"><span class="step-dot">1</span>Ringkasan KPI &amp; Notif ACC</div>
-            <p>Bagian atas menampilkan jumlah <em>Total Surat</em>, <em>Disetujui</em>, <em>Menunggu ACC</em>, dan <em>Ditolak</em>. Jika ada giliran ACC Anda, tab <strong>Daftar Arsip Surat</strong> menampilkan badge merah <strong>ACC</strong>.</p>
+            <p>Bagian atas menampilkan jumlah <em>Total Surat</em>, <em>Disetujui</em>, <em>Menunggu ACC</em>, dan
+              <em>Ditolak</em>. Jika ada giliran ACC Anda, tab <strong>Daftar Arsip Surat</strong> menampilkan badge
+              merah <strong>ACC</strong>.
+            </p>
           </li>
           <li class="guide-item">
             <div class="guide-item-head"><span class="step-dot">2</span>Filter Status, Cabang &amp; Pencarian</div>
-            <p>Gunakan pill status (<em>Semua</em>, <em>Pending</em>, <em>Disetujui</em>, <em>Perlu Revisi</em>, <em>Ditolak</em>, <em>Draf</em>) atau kotak pencarian untuk menemukan surat dengan cepat.</p>
+            <p>Gunakan pill status (<em>Semua</em>, <em>Pending</em>, <em>Disetujui</em>, <em>Perlu Revisi</em>,
+              <em>Ditolak</em>, <em>Draf</em>) atau kotak pencarian untuk menemukan surat dengan cepat.
+            </p>
           </li>
           <li class="guide-item">
             <div class="guide-item-head"><span class="step-dot">3</span>Kelola Lewat Kolom Aksi</div>
-            <p>Selama belum ada pejabat yang menyetujui, pemohon masih bisa meng-<strong>Edit</strong> (kuning) atau <strong>Hapus</strong> (merah) ajuan. Surat lama juga dapat disalin dengan tombol biru muda <strong>Gunakan Lagi</strong>.</p>
+            <p>Selama belum ada pejabat yang menyetujui, pemohon masih bisa meng-<strong>Edit</strong> (kuning) atau
+              <strong>Hapus</strong> (merah) ajuan. Surat lama juga dapat disalin dengan tombol biru muda
+              <strong>Gunakan Lagi</strong>.
+            </p>
           </li>
         </ul>
+      </div>
+    </section>
+
+    <!-- NOTIFIKASI WHATSAPP -->
+    <section id="notifikasi-wa" class="step-card">
+      <div class="step-header">
+        <div class="step-title-group">
+          <div class="step-number wa-badge">WA</div>
+          <div>
+            <h3>Notifikasi WhatsApp Otomatis</h3>
+            <p class="step-sub">Pesan masuk otomatis ke HP pejabat penyetuju &amp; pemohon setiap ada pengajuan atau perubahan status surat.</p>
+          </div>
+        </div>
+        <span class="step-route">Otomatis via WhatsApp</span>
+      </div>
+
+      <div class="step-body">
+        <div class="wa-grid">
+          <div class="wa-preview">
+            <div class="wa-preview-head">
+              <span>Contoh Pesan WhatsApp Masuk</span>
+              <span>Otomatis</span>
+            </div>
+            <div class="wa-bubble">
+              <strong>CV MAKMUR PERMATA</strong><br />
+              <em>Sistem Surat Ajuan Resmi</em>
+              <hr />
+              <strong>PENGAJUAN SURAT MENUNGGU PERSETUJUAN</strong>
+              <hr />
+              <strong>Detail Pengajuan:</strong><br />
+              &bull; <strong>No. Surat</strong> : 2026/TSM/SP/XII/004<br />
+              &bull; <strong>Perihal</strong> : PENGAJUAN MIGRASI PELANGGAN<br />
+              &bull; <strong>Pemohon</strong> : Aceng Saepul Anwar (Tasikmalaya)<br />
+              &bull; <strong>Waktu</strong> : 17 Des 2026, 10:24 WIB
+              <hr />
+              <strong>Tinjau &amp; Berikan Persetujuan:</strong><br />
+              <span class="wa-link">https://surat.portalmp.com/?view=ltr-xxxx</span>
+            </div>
+          </div>
+
+          <div class="wa-list">
+            <div class="wa-item">
+              <div class="wa-item-title">
+                <span class="wa-pill wa-pill-amber">1. Ajuan Baru</span>
+                <span>Masuk ke Pejabat Penyetuju / Mengetahui</span>
+              </div>
+              <p>Saat tombol <strong>Kirim Ajuan</strong> diklik, notif WA langsung dikirim ke HP pejabat tahap 1 (atau pihak <em>Mengetahui</em>) beserta link tinjau dokumen.</p>
+            </div>
+
+            <div class="wa-item">
+              <div class="wa-item-title">
+                <span class="wa-pill wa-pill-blue">2. Lanjut Tahap Berikutnya</span>
+                <span>Estafet Otomatis Antar Approver</span>
+              </div>
+              <p>Begitu 1 pejabat menyetujui, notif WA otomatis diteruskan ke pejabat penyetuju tahap selanjutnya sampai ACC akhir selesai.</p>
+            </div>
+
+            <div class="wa-item">
+              <div class="wa-item-title">
+                <span class="wa-pill wa-pill-green">3. Disetujui Penuh</span>
+                <span>Kabar Sah ke Pemohon</span>
+              </div>
+              <p>Pemohon langsung menerima pesan WA bahwa surat telah <strong>Disetujui Penuh</strong> lengkap dengan link untuk cetak/unduh PDF resmi.</p>
+            </div>
+
+            <div class="wa-item">
+              <div class="wa-item-title">
+                <span class="wa-pill wa-pill-rose">4. Revisi atau Ditolak</span>
+                <span>Catatan Pejabat ke Pemohon</span>
+              </div>
+              <p>Jika ada catatan perbaikan atau penolakan, pesan WA berisi nama pejabat dan alasan/catatan revisi dikirim ke pemohon.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="tip-box">
+          <strong>Buka Link Notif WA Sesuai Perangkat:</strong> Saat link di WhatsApp diklik lewat <strong>HP</strong>, halaman otomatis tampil dalam mode <strong>Mobile</strong> langsung ke detail surat; bila dibuka lewat <strong>PC / Laptop</strong>, halaman otomatis tampil dalam mode <strong>Desktop</strong>.
+        </div>
+      </div>
+    </section>
+
+    <!-- LEGENDA TOMBOL AKSI -->
+    <section id="legenda-aksi" class="step-card">
+      <div class="step-header">
+        <div class="step-title-group">
+          <div class="step-number">?</div>
+          <div>
+            <h3>Arti Tombol Aksi di Daftar Arsip Surat</h3>
+            <p class="step-sub">Fungsi masing-masing ikon berwarna di kolom Aksi pada gambar Langkah 5.</p>
+          </div>
+        </div>
+      </div>
+      <div class="step-body">
+        <div class="legend-grid">
+          <div class="legend-card">
+            <span class="act-icon bg-emerald">&#128065;</span>
+            <div>
+              <strong style="font-size:12.5px;">Lihat Dokumen</strong>
+              <p style="margin:2px 0 0; font-size:11.5px; color:#475569;">Membuka pratinjau surat resmi beserta QR Code
+                verifikasi dan lampiran.</p>
+            </div>
+          </div>
+
+          <div class="legend-card">
+            <span class="act-icon bg-slate">&#128424;</span>
+            <div>
+              <strong style="font-size:12.5px;">Cetak / Simpan PDF</strong>
+              <p style="margin:2px 0 0; font-size:11.5px; color:#475569;">Langsung mencetak surat beserta seluruh
+                lampiran PDF/foto menjadi PDF resmi.</p>
+            </div>
+          </div>
+
+          <div class="legend-card">
+            <span class="act-icon bg-amber">&#9998;</span>
+            <div>
+              <strong style="font-size:12.5px;">Edit Dokumen</strong>
+              <p style="margin:2px 0 0; font-size:11.5px; color:#475569;">Mengubah isi atau form surat (muncul selama
+                surat belum disetujui penuh / milik pemohon).</p>
+            </div>
+          </div>
+
+          <div class="legend-card">
+            <span class="act-icon bg-sky">&#10064;</span>
+            <div>
+              <strong style="font-size:12.5px;">Gunakan Lagi (Ajukan Serupa)</strong>
+              <p style="margin:2px 0 0; font-size:11.5px; color:#475569;">Menyalin template, teks, dan jalur persetujuan
+                surat ini untuk ajuan baru dengan nomor otomatis baru.</p>
+            </div>
+          </div>
+
+          <div class="legend-card">
+            <span class="act-icon bg-indigo">&#8634;</span>
+            <div>
+              <strong style="font-size:12.5px;">Histori &amp; Jejak Audit</strong>
+              <p style="margin:2px 0 0; font-size:11.5px; color:#475569;">Menampilkan kronologi kapan surat dibuat,
+                diedit, serta riwayat ACC/revisi tiap pejabat.</p>
+            </div>
+          </div>
+
+          <div class="legend-card">
+            <span class="act-icon bg-cyan">&#128172;</span>
+            <div>
+              <strong style="font-size:12.5px;">Diskusi / Chat Surat</strong>
+              <p style="margin:2px 0 0; font-size:11.5px; color:#475569;">Ruang tanya jawab antara pemohon, pihak
+                mengetahui, dan pejabat penyetuju.</p>
+            </div>
+          </div>
+
+          <div class="legend-card">
+            <span class="act-icon bg-violet">&#10150;</span>
+            <div>
+              <strong style="font-size:12.5px;">Bagikan Akses Surat</strong>
+              <p style="margin:2px 0 0; font-size:11.5px; color:#475569;">Mengirim akses baca surat kepada user lain
+                sebagai tembusan atau informasi.</p>
+            </div>
+          </div>
+
+          <div class="legend-card">
+            <span class="act-icon bg-rose">&#128465;</span>
+            <div>
+              <strong style="font-size:12.5px;">Hapus Surat / Batalkan</strong>
+              <p style="margin:2px 0 0; font-size:11.5px; color:#475569;">Menghapus draf atau membatalkan ajuan yang
+                belum disetujui pejabat manapun.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="warn-box">
+          <strong>Tips Penggunaan di HP &amp; Notifikasi WhatsApp:</strong> Pastikan aplikasi dibuka lewat
+          <strong>Google Chrome</strong> (atau pasang sebagai aplikasi PWA di HP) agar tampilan otomatis menyesuaikan
+          layar HP dan tautan notifikasi WhatsApp langsung membuka dokumen terkait.
+        </div>
       </div>
     </section>
 
@@ -938,7 +1544,8 @@
           <div class="step-number">i</div>
           <div>
             <h3>Matriks Batas Nominal Persetujuan (Wewenang Otorisasi)</h3>
-            <p class="step-sub">Rujukan otomatis penentuan level pejabat penyetuju ketika surat memuat nominal biaya.</p>
+            <p class="step-sub">Rujukan otomatis penentuan level pejabat penyetuju ketika surat memuat nominal biaya.
+            </p>
           </div>
         </div>
       </div>
@@ -987,90 +1594,6 @@
       </div>
     </section>
 
-    <!-- LEGENDA TOMBOL AKSI -->
-    <section id="legenda-aksi" class="step-card">
-      <div class="step-header">
-        <div class="step-title-group">
-          <div class="step-number">?</div>
-          <div>
-            <h3>Arti Tombol Aksi di Daftar Arsip Surat</h3>
-            <p class="step-sub">Fungsi masing-masing ikon berwarna di kolom Aksi pada gambar Langkah 5.</p>
-          </div>
-        </div>
-      </div>
-      <div class="step-body">
-        <div class="legend-grid">
-          <div class="legend-card">
-            <span class="act-icon bg-emerald">&#128065;</span>
-            <div>
-              <strong style="font-size:12.5px;">Lihat Dokumen</strong>
-              <p style="margin:2px 0 0; font-size:11.5px; color:#475569;">Membuka pratinjau surat resmi beserta QR Code verifikasi dan lampiran.</p>
-            </div>
-          </div>
-
-          <div class="legend-card">
-            <span class="act-icon bg-slate">&#128424;</span>
-            <div>
-              <strong style="font-size:12.5px;">Cetak / Simpan PDF</strong>
-              <p style="margin:2px 0 0; font-size:11.5px; color:#475569;">Langsung mencetak surat beserta seluruh lampiran PDF/foto menjadi PDF resmi.</p>
-            </div>
-          </div>
-
-          <div class="legend-card">
-            <span class="act-icon bg-amber">&#9998;</span>
-            <div>
-              <strong style="font-size:12.5px;">Edit Dokumen</strong>
-              <p style="margin:2px 0 0; font-size:11.5px; color:#475569;">Mengubah isi atau form surat (muncul selama surat belum disetujui penuh / milik pemohon).</p>
-            </div>
-          </div>
-
-          <div class="legend-card">
-            <span class="act-icon bg-sky">&#10064;</span>
-            <div>
-              <strong style="font-size:12.5px;">Gunakan Lagi (Ajukan Serupa)</strong>
-              <p style="margin:2px 0 0; font-size:11.5px; color:#475569;">Menyalin template, teks, dan jalur persetujuan surat ini untuk ajuan baru dengan nomor otomatis baru.</p>
-            </div>
-          </div>
-
-          <div class="legend-card">
-            <span class="act-icon bg-indigo">&#8634;</span>
-            <div>
-              <strong style="font-size:12.5px;">Histori &amp; Jejak Audit</strong>
-              <p style="margin:2px 0 0; font-size:11.5px; color:#475569;">Menampilkan kronologi kapan surat dibuat, diedit, serta riwayat ACC/revisi tiap pejabat.</p>
-            </div>
-          </div>
-
-          <div class="legend-card">
-            <span class="act-icon bg-cyan">&#128172;</span>
-            <div>
-              <strong style="font-size:12.5px;">Diskusi / Chat Surat</strong>
-              <p style="margin:2px 0 0; font-size:11.5px; color:#475569;">Ruang tanya jawab antara pemohon, pihak mengetahui, dan pejabat penyetuju.</p>
-            </div>
-          </div>
-
-          <div class="legend-card">
-            <span class="act-icon bg-violet">&#10150;</span>
-            <div>
-              <strong style="font-size:12.5px;">Bagikan Akses Surat</strong>
-              <p style="margin:2px 0 0; font-size:11.5px; color:#475569;">Mengirim akses baca surat kepada user lain sebagai tembusan atau informasi.</p>
-            </div>
-          </div>
-
-          <div class="legend-card">
-            <span class="act-icon bg-rose">&#128465;</span>
-            <div>
-              <strong style="font-size:12.5px;">Hapus Surat / Batalkan</strong>
-              <p style="margin:2px 0 0; font-size:11.5px; color:#475569;">Menghapus draf atau membatalkan ajuan yang belum disetujui pejabat manapun.</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="warn-box">
-          <strong>Tips Penggunaan di HP &amp; Notifikasi WhatsApp:</strong> Pastikan aplikasi dibuka lewat <strong>Google Chrome</strong> (atau pasang sebagai aplikasi PWA di HP) agar tampilan otomatis menyesuaikan layar HP dan tautan notifikasi WhatsApp langsung membuka dokumen terkait.
-        </div>
-      </div>
-    </section>
-
   </main>
 
   <!-- Lightbox Modal untuk Perbesar Screenshot -->
@@ -1085,7 +1608,8 @@
   </div>
 
   <footer>
-    Panduan Penggunaan <strong>E-Letter MP</strong> &bull; CV Makmur Permata &bull; Gunakan tombol <strong>Cetak / Simpan PDF</strong> di kanan atas untuk mengunduh versi PDF.
+    Panduan Penggunaan <strong>E-Letter MP</strong> &bull; CV Makmur Permata &bull; Gunakan tombol <strong>Cetak /
+      Simpan PDF</strong> di kanan atas untuk mengunduh versi PDF.
   </footer>
 
   <script>
@@ -1159,4 +1683,5 @@
     })();
   </script>
 </body>
+
 </html>
